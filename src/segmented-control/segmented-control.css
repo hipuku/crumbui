@@ -1,0 +1,62 @@
+/* Segmented control. Works in any framework, with no script. Needs tokens.css and text-field.css.
+   fieldset.crumb-field.crumb-segmented, holding radio inputs. Two to five options, and never more than seven. All the same width. */
+
+/* The two edges of the raised piece. One is quick and one is slow, so it stretches on the way and closes up when it arrives */
+@property --crumb-segment-quick { syntax:"<number>"; inherits:true; initial-value:0; }
+@property --crumb-segment-slow { syntax:"<number>"; inherits:true; initial-value:0; }
+@property --crumb-segment-held { syntax:"<length>"; inherits:true; initial-value:0px; }
+
+.crumb-segmented { --in:var(--crumb-radius-label); --words:var(--crumb-text-small-strong); margin:0; padding:0; border:0; justify-items:start; }
+.crumb-segmented[data-size="small"] { --in:var(--crumb-radius-box); --words:var(--crumb-text-label); }
+@media (pointer:coarse) { .crumb-segmented { --in:var(--crumb-radius-small) !important; --words:var(--crumb-text-strong) !important; } }
+
+.crumb-segmented-track {
+  --i:0; --crumb-segment-quick:var(--i); --crumb-segment-slow:var(--i); --crumb-segment-held:0px;
+  position:relative; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); box-sizing:border-box; width:fit-content; max-width:100%;
+  height:var(--h); padding:var(--crumb-space-4); border-radius:var(--r); background:var(--crumb-color-sunken);
+  transition:--crumb-segment-quick var(--crumb-time-swap) var(--crumb-ease-out), --crumb-segment-slow var(--crumb-time-settle) var(--crumb-ease-out), --crumb-segment-held var(--crumb-time-quick) var(--crumb-ease-out);
+}
+.crumb-segmented[data-full-width] .crumb-segmented-track { width:100%; }
+/* How many there are, and which one is chosen */
+.crumb-segmented-track:has(.crumb-segment:nth-child(2)) { --n:2; } .crumb-segmented-track:has(.crumb-segment:nth-child(3)) { --n:3; } .crumb-segmented-track:has(.crumb-segment:nth-child(4)) { --n:4; }
+.crumb-segmented-track:has(.crumb-segment:nth-child(5)) { --n:5; } .crumb-segmented-track:has(.crumb-segment:nth-child(6)) { --n:6; } .crumb-segmented-track:has(.crumb-segment:nth-child(7)) { --n:7; }
+.crumb-segmented-track:has(.crumb-segment:nth-child(2) > :checked) { --i:1; } .crumb-segmented-track:has(.crumb-segment:nth-child(3) > :checked) { --i:2; } .crumb-segmented-track:has(.crumb-segment:nth-child(4) > :checked) { --i:3; }
+.crumb-segmented-track:has(.crumb-segment:nth-child(5) > :checked) { --i:4; } .crumb-segmented-track:has(.crumb-segment:nth-child(6) > :checked) { --i:5; } .crumb-segmented-track:has(.crumb-segment:nth-child(7) > :checked) { --i:6; }
+
+/* The raised piece: a layer over all of them, cut down to the chosen one. The shadow is on the outside, so it isn't cut off */
+.crumb-segmented-piece { position:absolute; inset:var(--crumb-space-4); pointer-events:none; filter:drop-shadow(var(--crumb-shadow-thumb)); }
+[dir="rtl"] .crumb-segmented-piece { scale:-1 1; }
+.crumb-segmented-piece::before {
+  --one:calc(100% / var(--n)); content:""; position:absolute; inset:0; background:var(--crumb-color-raised); transition:background-color var(--crumb-time-quick) linear;
+  clip-path:inset(var(--crumb-segment-held) calc((var(--n) - 1 - max(var(--crumb-segment-quick), var(--crumb-segment-slow))) * var(--one) + var(--crumb-segment-held)) var(--crumb-segment-held) calc(min(var(--crumb-segment-quick), var(--crumb-segment-slow)) * var(--one) + var(--crumb-segment-held)) round var(--in));
+}
+
+/* Eight or more is a mistake. The chosen one is still marked, but nothing moves */
+.crumb-segmented-track:has(.crumb-segment:nth-child(8)) .crumb-segmented-piece { display:none; }
+.crumb-segmented-track:has(.crumb-segment:nth-child(8)) .crumb-segment:has(:checked) { background:var(--crumb-color-raised); }
+
+/* One option */
+.crumb-segment { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; min-width:0; padding-inline:var(--crumb-space-4); border-radius:var(--in); font:var(--words); color:var(--crumb-color-muted); cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; transition:color var(--crumb-time-swap) linear; }
+/* The space at each side: 12, and down to 4 before any words are cut short */
+.crumb-segment::before, .crumb-segment::after { content:""; flex:1 1 0; width:var(--crumb-space-8); max-width:var(--crumb-space-8); }
+.crumb-segment-input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:inherit; }
+.crumb-segment-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.crumb-segment-label[data-hidden] { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.crumb-segment svg:has(+ .crumb-segment-label:not([data-hidden])) { margin-inline-end:var(--crumb-space-8); }
+.crumb-segment svg { flex:none; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.crumb-segment:has(:checked), .crumb-segment[data-look="hover"] { color:var(--crumb-color-ink); }
+@media (hover:hover) and (pointer:fine) { .crumb-segment:hover:not(:has(:disabled)) { color:var(--crumb-color-ink); } }
+.crumb-segment:has(:focus-visible), .crumb-segment[data-look="focus"] { outline:2px solid var(--crumb-color-focus); outline-offset:0; }
+/* Held down: the raised piece gets slightly smaller */
+.crumb-segmented-track:has(.crumb-segment:active > :not(:disabled)), .crumb-segmented-track[data-look="press"] { --crumb-segment-held:1px; }
+
+/* Disabled: one option, or all of them */
+.crumb-segment.crumb-segment:has(:disabled) { color:var(--crumb-color-disabled-text); cursor:default; }
+.crumb-segmented:disabled { color:var(--crumb-color-disabled-text); } .crumb-segmented:disabled .crumb-field-note { color:inherit; }
+.crumb-segmented:disabled .crumb-segmented-piece { filter:none; } .crumb-segmented:disabled .crumb-segmented-piece::before { background:var(--crumb-color-disabled-bg); }
+
+/* Reduced motion: the piece changes place without moving */
+@media (prefers-reduced-motion:reduce) { .crumb-segmented-track { transition:none; } }
+/* More contrast: adds an outline */
+@media (prefers-contrast:more) { .crumb-segmented-track { box-shadow:inset 0 0 0 1px var(--crumb-color-line-field); } .crumb-segment:has(:checked) { box-shadow:inset 0 0 0 1px var(--crumb-color-ink); } }
+@media (forced-colors:active) { .crumb-segmented-track { outline:1px solid CanvasText; } .crumb-segmented-piece { filter:none; forced-color-adjust:none; } .crumb-segmented-piece::before { background:Highlight; } .crumb-segment { forced-color-adjust:none; color:CanvasText; } .crumb-segment:has(:checked) { color:HighlightText; } .crumb-segment.crumb-segment:has(:disabled) { color:GrayText; } }

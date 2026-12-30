@@ -5,7 +5,7 @@ const root = document.documentElement;
 
 /** @param {string} name @param {(kit: any, page: HTMLElement, win: Window) => void} draw puts the component in the page and opens it @param {number} height */
 export function smallScreen(name, draw, height) {
-  const f = document.createElement('iframe'); f.className = 'small-screen'; f.title = `${name} example`; f.src = 'screen.html'; f.style.height = height + 'px';
+  const f = document.createElement('iframe'); f.className = 'small-screen'; f.title = `${name} example`; f.src = '/screen.html'; f.style.height = height + 'px';
   let win, timer;
   // The same colours and speed as the page around it
   const same = () => { if (!f.isConnected) return seen.disconnect(); const r = win.document.documentElement; r.dataset.theme = root.dataset.theme; r.style.setProperty('--crumb-slow', root.style.getPropertyValue('--crumb-slow') || 1); if (root.dataset.calm && r.dataset.calm !== root.dataset.calm) { r.dataset.calm = root.dataset.calm; reduce(win, root.dataset.calm === 'true'); } }, seen = new MutationObserver(same);

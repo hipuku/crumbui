@@ -51,7 +51,7 @@ export function search(button, groups, guides, slug, go) {
   // The rest is read from the components' text files, the first time the search opens
   const load = async () => {
     if (asked) return; asked = true;
-    const files = await Promise.all(all.map(async c => { const r = await fetch(`${slug(c.name)}.md`).catch(() => null); return r?.ok ? read(c.name, await r.text()) : []; }));
+    const files = await Promise.all(all.map(async c => { const r = await fetch(`/${slug(c.name)}.md`).catch(() => null); return r?.ok ? read(c.name, await r.text()) : []; }));
     more = files.flat(); if (input.value.trim()) draw(); if (!more.length) asked = false;
   };
   // Names that start with it come first, then names that hold it, then other words for the same thing

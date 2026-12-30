@@ -37,7 +37,7 @@ export function demo(run) {
   const dark = root.dataset.theme === 'dark', pin = el('div', 'demo-pin'); pin.inert = true; pin.setAttribute('aria-hidden', 'true');
   const li = (who, words, when = 'Now') => { const n = el('li', '', `${AV(who, { size: 'small', hide: true })}<div><strong>${who.split(' ')[0]}</strong><time>${when}</time><p></p></div>`); n.querySelector('p').textContent = words; return n; };
   pin.innerHTML = `<div class="demo" data-theme="${dark ? 'dark' : 'light'}">
-    <div class="demo-side"><strong><i></i>App title</strong>${part('nav', SN([['', [['Feedback', '#/', 9], ['Calendar', '#/'], ['Clients', '#/'], ['Settings', '#/']]], ['Projects', [['Projects', '#/', 4, 'Website'], ['Projects', '#/', 3, 'Brand'], ['Projects', '#/', 2, 'Packaging'], ['Projects', '#/', '', 'Mobile app']]]], { icons: true, label: 'Example app' }))}
+    <div class="demo-side"><strong><i></i>App title</strong>${part('nav', SN([['', [['Feedback', '/', 9], ['Calendar', '/'], ['Clients', '/'], ['Settings', '/']]], ['Projects', [['Projects', '/', 4, 'Website'], ['Projects', '/', 3, 'Brand'], ['Projects', '/', 2, 'Packaging'], ['Projects', '/', '', 'Mobile app']]]], { icons: true, label: 'Example app' }))}
       <div class="demo-foot">${part('sent', PR({ label: 'Decided', at: 3 / 7, value: '3 of 7' }))}${part('me', `${AV('Mia Torres', { size: 'small', hide: true })}<span>Mia Torres</span>`)}</div></div>
     <div class="demo-top">${part('crumbs', BC(['Client name', 'Website']))}<div class="demo-top-end">${part('people', AVS(['Mia Torres', 'Tom Reid', 'Jo Lee', 'Sam Okafor'], { size: 'small', max: 3, label: 'The team' }))}${part('theme', SG({ label: 'Theme', list: ['Light', 'Dark'], on: dark ? 1 : 0, size: 'small' }))}${part('share', button('Share', { size: 'small' }))}</div></div>
     <section class="demo-card demo-list"><strong>Feedback</strong><div class="demo-tools">${part('filter', SG({ label: 'Show', list: ['All', 'Open', 'Decided'], on: 0, size: 'small' }))}${part('search', T({ label: 'Search', type: 'search', hint: 'Search feedback', size: 'small', hide: true }))}${part('sort', S({ label: 'Sort', list: ['Newest', 'Oldest'], value: 'Newest', size: 'small', hide: true }))}</div>
@@ -63,7 +63,7 @@ export function demo(run) {
   // Opens a row's feedback beside the list
   const choose = i => {
     rows.forEach((r, n) => r.setAttribute('aria-selected', n === i)); const [name, who] = PAGES[page].list[i], [where, by, comments] = PAGES[page].more[i];
-    title.textContent = name; facts[0].textContent = who; facts[1].innerHTML = `<a class="crumb-link" href="#/">${where}</a>`; facts[2].textContent = by; label($('[data-part="status"] .crumb-badge'), badge(i).textContent.trim()); list.replaceChildren(...comments.map(c => li(...c))); trim(); arrange();
+    title.textContent = name; facts[0].textContent = who; facts[1].innerHTML = `<a class="crumb-link" href="/">${where}</a>`; facts[2].textContent = by; label($('[data-part="status"] .crumb-badge'), badge(i).textContent.trim()); list.replaceChildren(...comments.map(c => li(...c))); trim(); arrange();
   };
   const ship = (i, is) => { label(badge(i), is); if (rows[i].getAttribute('aria-selected') === 'true') label($('[data-part="status"] .crumb-badge'), is); };
   const total = n => { move($('.crumb-progress'), n / 7, `${n} of 7`); const left = open3.map((v, i) => i === page ? 7 - n : v), counts = app.querySelectorAll('.crumb-nav-count'); [left.reduce((a, b) => a + b), ...left].forEach((v, i) => { counts[i].textContent = v; }); };

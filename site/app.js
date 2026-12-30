@@ -58,7 +58,7 @@ for (const g of guides) pages[g.slug] = () => guidePage(g);
 pages.home = () => home(groups, slug);
 const nav = $('#nav');
 // The list on the left is the kit's own Side navigation
-const all = () => navLinks(Object.entries({ 'Getting started': guides.map(g => g.title), ...groups }).map(([g, l]) => [g, l.map(n => [n, '#/' + slug(n)])]));
+const all = () => navLinks(Object.entries({ 'Getting started': guides.map(g => g.title), ...groups }).map(([g, l]) => [g, l.map(n => [n, '/' + slug(n)])]));
 nav.innerHTML = all();
 const links = [...nav.querySelectorAll('a')], side = sideNavigation(nav);
 // On a phone, the same list opens in a Drawer
@@ -74,7 +74,7 @@ let here = null;
 let sections = [], picked = '';
 function contents(parts, key) {
   const toc = $('#toc'); sections = parts; picked = ''; toc.hidden = !parts.length; if (!parts.length) return toc.replaceChildren();
-  toc.innerHTML = `<h2>On this page</h2><div class="toc-links"><span class="toc-mark" aria-hidden="true"></span>${parts.map(s => `<a href="#/${key}/${s.id}">${s.querySelector('h2').textContent}</a>`).join('')}</div>`;
+  toc.innerHTML = `<h2>On this page</h2><div class="toc-links"><span class="toc-mark" aria-hidden="true"></span>${parts.map(s => `<a href="/${key}#${s.id}">${s.querySelector('h2').textContent}</a>`).join('')}</div>`;
   spot(true);
 }
 function spot(jump) {
@@ -94,12 +94,12 @@ const edges = () => { nav.toggleAttribute('data-above', nav.scrollTop > 1); nav.
 nav.addEventListener('scroll', edges, { passive: true });
 for (const e of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(e, () => { picked = ''; }, { passive: true });
 
-// Addresses look like #/link, or #/link/states for one section
-let shown = null, hold;
+// Addresses look like /link, or /link#states for one section. The homepage is /
+let shown = null, hold; const at = () => location.pathname + location.hash, named = path => path.replace(/^\/|\/$|\.html$/g, '').replace(/^(index)?$/, 'home');
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Going back returns to where you were on that page. The place is kept with the address
 history.scrollRestoration = 'manual'; let later, back = history.state?.y;
-const keep = () => { clearTimeout(later); if (location.hash === shown) history.replaceState({ y: Math.round(scrollY) }, ''); };
+const keep = () => { clearTimeout(later); if (at() === shown) history.replaceState({ y: Math.round(scrollY) }, ''); };
 addEventListener('scroll', () => { clearTimeout(later); later = setTimeout(keep, 200); }, { passive: true });
 addEventListener('click', keep, true); addEventListener('popstate', e => { back = e.state?.y; });
 // Fonts and examples load after the page shows, and move what's under them. Until someone scrolls, it stays at the right place
@@ -113,30 +113,34 @@ function stay(put) {
 // At the end of every page
 const EMAIL = 'hello@crumbui.dev', footer = () => el('footer', 'foot-note', `<p>Crumb UI, MIT licence</p><p>Questions or feedback? Email <a class="crumb-link" data-variant="inline" href="mailto:${EMAIL}"><span class="crumb-link-label">${EMAIL}</span></a></p>`);
 function show() {
-  // The homepage is #/, or #/home/components for a section on it. It has no side navigation
-  const [, at0, part] = location.hash.startsWith('#/') ? location.hash.split('/') : [], id = at0 || 'home', key = pages[id] && id;
-  const a = links.find(l => l.hash === '#/' + id), main = $('main'); root.toggleAttribute('data-home', key === 'home');
+  // The homepage has no side navigation
+  const id = named(location.pathname), part = location.hash.slice(1), key = pages[id] && id;
+  const a = links.find(l => l.pathname === '/' + id), main = $('main'); root.toggleAttribute('data-home', key === 'home');
   // Every page is made again on each visit, so it always starts on its defaults
-  const same = key && key === here, moves = same && !calm() ? 'smooth' : 'auto', y = back; shown = location.hash; back = undefined; clearTimeout(later);
+  const same = key && key === here, moves = same && !calm() ? 'smooth' : 'auto', y = back; shown = at(); back = undefined; clearTimeout(later);
   if (!same) {
-    const was = here; here = key; side.go(a); small.go([...list.querySelectorAll('a')].find(l => l.hash === a?.hash));
-    const parts = key ? pages[key]() : [el('div', 'empty', `<h1>Page not found</h1><p class="lead">There’s no page at this address.</p><a class="crumb-link" data-variant="standalone" href="#/"><span class="crumb-link-label">Go to the homepage</span></a>`)];
+    const was = here; here = key; side.go(a); small.go([...list.querySelectorAll('a')].find(l => l.pathname === a?.pathname));
+    const parts = key ? pages[key]() : [el('div', 'empty', `<h1>Page not found</h1><p class="lead">There’s no page at this address.</p><a class="crumb-link" data-variant="standalone" href="/"><span class="crumb-link-label">Go to the homepage</span></a>`)];
     // The link in the top bar for this page. Every component's page is under Components
-    for (const l of document.querySelectorAll('.top-links a')) { if (l.hash === '#/' + key || l.hash.endsWith('components') && Object.values(groups).flat().some(n => slug(n) === key)) l.setAttribute('aria-current', l.hash === '#/' + key ? 'page' : 'true'); else l.removeAttribute('aria-current'); }
-    main.dataset.page = key || ''; main.replaceChildren(...parts, footer()); document.title = key === 'home' ? 'Crumb UI' : `${a ? a.textContent : 'Page not found'}, Crumb UI`;
+    for (const l of document.querySelectorAll('.top-links a')) { if (l.pathname === '/' + key || l.hash === '#components' && Object.values(groups).flat().some(n => slug(n) === key)) l.setAttribute('aria-current', l.pathname === '/' + key ? 'page' : 'true'); else l.removeAttribute('aria-current'); }
+    main.dataset.page = key || ''; main.replaceChildren(...parts, footer()); dispatchEvent(new Event('pagechange')); document.title = key === 'home' ? 'Crumb UI' : `${a ? a.textContent : 'Page not found'}, Crumb UI`;
     contents(key === 'home' ? [] : parts.filter(s => s.id), key);
     // The side navigation is longer than most windows, so it scrolls to the page that's open
     const box = nav.getBoundingClientRect(), r = a?.getBoundingClientRect(); if (r) if (r.top < box.top + 32 || r.bottom > box.bottom - 32) nav.scrollTop += r.top - box.top - box.height / 2; edges();
     if (was !== null) { scrollTo(0, 0); main.dataset.in = ''; main.onanimationend = e => { if (e.target === main) delete main.dataset.in; }; }
   }
   // On the same page it scrolls there. A new page starts at the right place
-  const at = part && document.getElementById(part);
+  const section = part && document.getElementById(part);
   if (y !== undefined) { stay(() => scrollTo(0, y)); spot(); }
-  else if (at) { picked = part; if (same) at.scrollIntoView({ behavior: moves }); else stay(() => at.scrollIntoView()); spot(); } else if (same) scrollTo({ top: 0, behavior: moves });
+  else if (section) { picked = part; if (same) section.scrollIntoView({ behavior: moves }); else stay(() => section.scrollIntoView()); spot(); } else if (same) scrollTo({ top: 0, behavior: moves });
 }
-addEventListener('hashchange', () => { if (location.hash !== shown) show(); });
-// Pressing the same section again goes back to it, though the address stays the same
-$('#toc').addEventListener('click', e => { if (e.target.closest('a')?.hash === location.hash) { e.preventDefault(); show(); } });
+addEventListener('popstate', () => { if (at() !== shown) show(); });
+// A link to another page changes the page without loading the website again. Pressing the same section again goes back to it, though the address stays the same
+const go = to => { if (to !== at()) history.pushState(null, '', to); show(); };
+addEventListener('click', e => {
+  const a = e.target.closest?.('a[href]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download') || a.origin !== location.origin || !pages[named(a.pathname)]) return;
+  e.preventDefault(); go(a.pathname + a.hash);
+});
 // Moves focus without touching the address, which says which page this is
 $('.skip').onclick = e => { e.preventDefault(); $('main').focus(); };
 addEventListener('resize', () => { edges(); side.place(true); spot(true); });
@@ -156,7 +160,7 @@ logo($('#logo')); $('#version').textContent = version;
 for (const b of [$('#find'), $('#slow'), $('#calm'), $('#dark')]) tooltip(b, b.nextElementSibling);
 // Choosing one opens its page, and moves the focus to it. A prop or a Behaviour tile also shows which one it is
 search($('#find'), groups, guides, slug, ({ name, part, find }) => {
-  const to = '#/' + slug(name) + (part ? '/' + part : ''); if (location.hash === to) show(); else { location.hash = to; show(); }
+  go('/' + slug(name) + (part ? '#' + part : ''));
   const found = find && [...document.querySelectorAll(`#${part} :is(tbody tr, .tile)`)].find(x => [...x.querySelectorAll('.chip, th, h3, td')].some(n => n.textContent.trim() === find));
   if (found) { found.scrollIntoView({ block: 'center' }); found.dataset.found = ''; found.onanimationend = e => { if (e.target === found) delete found.dataset.found; }; }
   setTimeout(() => $('main').focus({ preventScroll: true }), 300);

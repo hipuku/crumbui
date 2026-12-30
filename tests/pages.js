@@ -9,7 +9,7 @@ export async function open(page, slug) {
   page.on('pageerror', e => problems.push(e.message));
   page.on('console', m => m.type() === 'error' && problems.push(m.text()));
   page.on('response', r => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
-  await page.goto(`/#/${slug}`);
+  await page.goto(`/${slug}`);
   await expect(page.locator('main h1')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   return problems;

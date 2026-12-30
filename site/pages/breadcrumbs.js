@@ -10,7 +10,7 @@ const NEXT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6.500 4.500 
 /** Breadcrumbs. `max` puts the middle ones in a menu. The page above this one is still drawn then, for phones */
 export const BC = (list, { max = 9, look } = {}) => {
   const last = list.length - 1, away = list.length > max ? list.slice(1, list.length - (max - 2)) : [], more = () => `<li class="crumb-breadcrumb">${M({ list: away.map(a => ({ t: a })), size: 'small', dots: true, label: 'Pages in between' }).replace('crumb-menu" data-size="small"', 'crumb-menu"')}${NEXT}</li>`;
-  return `<nav class="crumb-breadcrumbs" aria-label="Breadcrumbs"><ol class="crumb-breadcrumbs-list">${list.map((t, i) => (t === away[0] ? more() : '') + (away.includes(t) && i !== last - 1 ? '' : `<li class="crumb-breadcrumb"${i === last - 1 ? ' data-parent' : ''}${away.includes(t) ? ' data-away' : ''}>${i === last - 1 ? BACK : ''}${i === last ? `<span class="crumb-breadcrumb-here" aria-current="page">${t}</span>` : `<a class="crumb-breadcrumb-link" href="#/breadcrumbs"${look?.[0] === i ? ` data-look="${look[1]}"` : ''}>${t}</a>${NEXT}`}</li>`)).join('')}</ol></nav>`;
+  return `<nav class="crumb-breadcrumbs" aria-label="Breadcrumbs"><ol class="crumb-breadcrumbs-list">${list.map((t, i) => (t === away[0] ? more() : '') + (away.includes(t) && i !== last - 1 ? '' : `<li class="crumb-breadcrumb"${i === last - 1 ? ' data-parent' : ''}${away.includes(t) ? ' data-away' : ''}>${i === last - 1 ? BACK : ''}${i === last ? `<span class="crumb-breadcrumb-here" aria-current="page">${t}</span>` : `<a class="crumb-breadcrumb-link" href="/breadcrumbs"${look?.[0] === i ? ` data-look="${look[1]}"` : ''}>${t}</a>${NEXT}`}</li>`)).join('')}</ol></nav>`;
 };
 
 export default function () {
@@ -43,7 +43,7 @@ export default function () {
     [W(keep(S3)), 'Breadcrumbs', '', 'Where this page is, when pages are inside other pages'],
     [`<div class="nav-tile crumb-card">${SN([['', [['Projects'], ['Clients'], ['Invoices']]]], { on: 'Projects', icons: true })}</div>`, 'Side navigation', '', 'The main parts of the whole product'],
     [W(TA({ list: ['Files', 'Feedback', 'Invoices'] })), 'Tabs', '', 'The parts of one page, side by side'],
-    [`<div class="mock"><a class="crumb-link" data-muted href="#/link">Back to projects</a></div>`, 'Link', 'muted', 'Only one level up'],
+    [`<div class="mock"><a class="crumb-link" data-muted href="/link">Back to projects</a></div>`, 'Link', 'muted', 'Only one level up'],
   ]);
   const T = (list, o) => el('div', '', W(keep(list, o))).firstChild;
   const states = stateTiles(['one'], [

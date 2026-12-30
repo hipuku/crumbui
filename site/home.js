@@ -29,7 +29,7 @@ function rise(list) {
 /** `groups` is { Actions: ['Button', …] }, and `slug` makes an address from a name */
 export function home(groups, slug) {
   const names = Object.values(groups).flat().sort(), all = componentTiles(names, slug), start = guideTiles(guides);
-  const top = el('div', 'hero', `<p class="lead">Light and dark themes, keyboard support, and docs that AI agents can read.</p><div class="row">${open('Get started', '#/installation', 'primary')}${open('See the components', '#/home/components')}</div>`);
+  const top = el('div', 'hero', `<p class="lead">Light and dark themes, keyboard support, and docs that AI agents can read.</p><div class="row">${open('Get started', '/installation', 'primary')}${open('See the components', '/#components')}</div>`);
   top.prepend(headline());
   const run = el('section', 'hero-run'); run.append(top); demo(run); rise([...start, ...all]);
   return [run, tiles('start', 'Getting started', 'start-tiles', start), journey(), views(tiles('components', 'Components', 'home-tiles masonry', all), componentList(names, slug))];

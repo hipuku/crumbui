@@ -78,7 +78,7 @@ const PICTURES = {
   Radio: [paper(R({ label: 'Role', list: [['Viewer', 'Opens the files'], ['Commenter', 'Also writes feedback'], ['Approver', 'Also approves files'], ['Editor', 'Also changes files'], ['Owner', 'Also invites people']], on: 0 })), (b, on) => tick(b, on ? 2 : 0, true)],
   'Segmented control': [paper(SG({ label: 'View', list: ['List', 'Board'], content: 'both', full: true }) + SG({ label: 'Period', list: ['Day', 'Week', 'Month'], on: 1, full: true })), (b, on) => tick(b, on ? 1 : 0, true)],
   Select: [paper(S({ label: 'Role', list: ['Viewer', 'Approver'], value: 'Viewer', description: 'You can change this later' })), (b, on) => { const n = $(b, 'select'); look(n.closest('.crumb-field'), on, 'focus'); n.value = [...n.options][on ? 1 : 0].value; }],
-  'Side navigation': [paper(SN([['Work', [['Projects', '#/', 8], ['Feedback', '#/', 3], ['Clients'], ['Invoices', '#/', 2]]], ['You', [['Calendar'], ['Settings']]]], { on: 'Projects', icons: true, toggle: true, label: 'Picture' }), ' tile-nav'), (b, on) => { const l = b.querySelectorAll('.crumb-nav-link'); l.forEach((x, i) => i === (on ? 2 : 0) ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); b.shape(l[on ? 2 : 0]); }],
+  'Side navigation': [paper(SN([['Work', [['Projects', '/', 8], ['Feedback', '/', 3], ['Clients'], ['Invoices', '/', 2]]], ['You', [['Calendar'], ['Settings']]]], { on: 'Projects', icons: true, toggle: true, label: 'Picture' }), ' tile-nav'), (b, on) => { const l = b.querySelectorAll('.crumb-nav-link'); l.forEach((x, i) => i === (on ? 2 : 0) ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); b.shape(l[on ? 2 : 0]); }],
   Skeleton: [paper(SK.list(2)), (b, on) => { b.firstElementChild.innerHTML = on ? people : SK.list(2); arrive(b.firstElementChild.firstElementChild, {}, 240); }],
   Slider: [paper(L({ label: 'Image quality', value: 40, suffix: '%' }) + L({ label: 'Corner size', value: 12, max: 24, suffix: ' px' })), (b, on) => b.slider.set(on ? 80 : 40)],
   Spinner: [`<div class="tile-stack">${spinner}<span class="tile-wait">Loading feedback</span></div>`, (b, on) => { const n = $(b, '.crumb-spinner'); if (on) n.dataset.state = 'done'; else delete n.dataset.state; $(b, '.tile-wait').textContent = on ? 'Loaded' : 'Loading feedback'; }],
@@ -93,8 +93,8 @@ const PICTURES = {
 
 /** The same components as rows: a name and what it's for. The words come from the kit's own list of pages */
 export function componentList(names, slug) {
-  const list = el('ul', 'home-list', names.map(n => `<li><a href="#/${slug(n)}"><strong>${n}</strong><span></span></a></li>`).join(''));
-  fetch('./llms.txt').then(r => r.ok ? r.text() : '').then(text => { for (const [, page, words] of text.matchAll(/^- \[.+?\]\(\S*?([\w-]+)\.md\): (.+)$/gm)) { const at = list.querySelector(`a[href="#/${page}"] > span`); if (at) at.textContent = words.replaceAll("'", '’').split(/(?<=\.) /)[0]; } }).catch(() => {});
+  const list = el('ul', 'home-list', names.map(n => `<li><a href="/${slug(n)}"><strong>${n}</strong><span></span></a></li>`).join(''));
+  fetch('/llms.txt').then(r => r.ok ? r.text() : '').then(text => { for (const [, page, words] of text.matchAll(/^- \[.+?\]\(\S*?([\w-]+)\.md\): (.+)$/gm)) { const at = list.querySelector(`a[href="/${page}"] > span`); if (at) at.textContent = words.replaceAll("'", '’').split(/(?<=\.) /)[0]; } }).catch(() => {});
   return list;
 }
 const tile = (name, href, picture, words = '') => el('article', 'crumb-card home-tile', `<div class="crumb-card-media home-picture" inert>${picture}</div><div class="crumb-card-words"><h3 class="crumb-card-title"><a class="crumb-card-link" href="${href}">${name}</a></h3>${words ? `<p class="crumb-card-text">${words}</p>` : ''}</div>`);
@@ -107,7 +107,7 @@ function live(t, act) {
 }
 /** One tile for each component. `slug` makes an address from a name */
 export const componentTiles = (names, slug) => names.map(name => {
-  const [html, act, size] = PICTURES[name], t = tile(name, '#/' + slug(name), html), p = t.firstChild; t.dataset.tile = slug(name); if (size) p.style.setProperty('--zoom', size);
+  const [html, act, size] = PICTURES[name], t = tile(name, '/' + slug(name), html), p = t.firstChild; t.dataset.tile = slug(name); if (size) p.style.setProperty('--zoom', size);
   if (name === 'Pagination') p.api = pagination(p.querySelector('.crumb-pages'), { page: 1, pageCount: 3 });
   if (name === 'Slider') [p.slider] = [...p.querySelectorAll('.crumb-slider')].map(n => slider(n));
   if (name === 'Side navigation') { p.shape = l => { const m = p.querySelector('.crumb-nav-mark'); m.style.setProperty('--y', `${l.closest('li').offsetTop + (l.closest('li').offsetParent === m.offsetParent ? 0 : l.closest('ul').offsetTop)}px`); m.dataset.on = ''; }; requestAnimationFrame(() => p.shape(p.querySelector('.crumb-nav-link'))); }
@@ -135,6 +135,6 @@ const GUIDE_DOES = {
 };
 /** One tile for each page under Getting started */
 export const guideTiles = guides => guides.map(g => {
-  const t = tile(g.title, '#/' + g.slug, GUIDES[g.slug][1], GUIDES[g.slug][0]);
+  const t = tile(g.title, '/' + g.slug, GUIDES[g.slug][1], GUIDES[g.slug][0]);
   live(t, GUIDE_DOES[g.slug]); return t;
 });

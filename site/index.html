@@ -9,24 +9,24 @@
   // The theme that was chosen last time, or the computer's own. It runs first, so the page never flashes
   { let t; try { t = localStorage.getItem('theme'); } catch {} document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); }
 </script>
-<link rel="icon" href="./favicon.png" sizes="32x32">
-<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..500&family=Mona+Sans:wght@400..600&display=swap">
-<link rel="stylesheet" href="./kit.css">
-<link rel="stylesheet" href="./site.css">
+<link rel="stylesheet" href="/kit.css">
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 <header class="top"><div class="top-in">
   <button type="button" class="crumb-button" data-variant="ghost" data-icon-only id="pages" aria-label="Pages"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 4.500h11M2.500 8h11M2.500 11.500h11"/></svg></span></button>
-  <a class="logo" id="logo" href="#/">Crumb UI</a>
+  <a class="logo" id="logo" href="/">Crumb UI</a>
   <span class="top-version" id="version"></span>
   <nav class="top-links" aria-label="Crumb UI">
-    <a href="#/installation">Installation</a>
-    <a href="#/home/components">Components</a>
-    <a href="#/ai-agents">AI agents</a>
+    <a href="/installation">Installation</a>
+    <a href="/#components">Components</a>
+    <a href="/ai-agents">AI agents</a>
     <span role="link" aria-disabled="true">Changelog <span class="crumb-badge"><span class="crumb-badge-text">Soon</span></span></span>
   </nav>
   <button type="button" class="crumb-button" data-variant="ghost" data-icon-only id="find" aria-label="Search" aria-keyshortcuts="Meta+K Control+K"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg></span></button>
@@ -44,6 +44,6 @@
   <nav class="toc" id="toc" aria-label="On this page"></nav>
 </div>
 <p class="vh" id="say" role="status"></p>
-<script type="module" src="./app.js"></script>
+<script type="module" src="/app.js"></script>
 </body>
 </html>

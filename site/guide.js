@@ -9,7 +9,7 @@ export const guides = make(source);
 /** `code` becomes a chip */
 const words = text => safe(text).replace(/`([^`]+)`/g, (_, t) => `<code class="chip">${t}</code>`);
 /** A Card that opens a guide */
-export const guideCard = slug => { const g = guides.find(x => x.slug === slug); return `<div class="crumb-card"><div class="crumb-card-head"><div class="crumb-card-words"><h3 class="crumb-card-title"><a class="crumb-card-link" href="#/${slug}">${g.title}</a></h3><p class="crumb-card-text">${words(g.lead)}</p></div></div></div>`; };
+export const guideCard = slug => { const g = guides.find(x => x.slug === slug); return `<div class="crumb-card"><div class="crumb-card-head"><div class="crumb-card-words"><h3 class="crumb-card-title"><a class="crumb-card-link" href="/${slug}">${g.title}</a></h3><p class="crumb-card-text">${words(g.lead)}</p></div></div></div>`; };
 
 const box = ([lang, text, note], name) => { const c = el('div', 'code'); code(c, text, lang, name); return [c, note && el('p', 'small', words(note))].filter(Boolean); };
 // Several ways to do one thing, with a picker above the code. The same as Add it to your project

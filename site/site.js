@@ -1,4 +1,5 @@
 // The site around every component. Each part has its own page.js, which fills one <main>.
+import { NOT_YET } from './published.js';
 import source from '../src/tokens.css?raw';
 import measured from './measured.json';
 import { tested } from './tested.js';
@@ -89,7 +90,7 @@ const propTable = (list, name) => guideTable(name ? name + ' props' : 'Props', [
 // Similar components, as tiles. A row is [html, name, variant or '', why]. Every name is a link to its page, apart from `own`, the page you're on
 const similarTiles = (own, rows) => grid(rows.length === 4 ? 'two four-up' : 'three', rows.map(([thing, name, variant, why]) => {
   // The whole Card opens the page, so nothing on it looks like a link. The one you're on is flat
-  const here = name === own, t = el('article', here ? 'choice here' : 'choice crumb-card', `<div class="scene" inert>${thing}</div><div class="words"><h3>${here ? name : `<a class="crumb-card-link" href="#/${name.toLowerCase().replace(/ /g, '-')}">${name}</a>`}${variant ? chip(variant) : ''}${here ? '<span class="crumb-badge" data-variant="info"><span class="crumb-badge-text">This page</span></span>' : ''}</h3><p>${why}</p></div>`); return t;
+  const here = name === own, t = el('article', here ? 'choice here' : 'choice crumb-card', `<div class="scene" inert>${thing}</div><div class="words"><h3>${here ? name : `<a class="crumb-card-link" href="/${name.toLowerCase().replace(/ /g, '-')}">${name}</a>`}${variant ? chip(variant) : ''}${here ? '<span class="crumb-badge" data-variant="info"><span class="crumb-badge-text">This page</span></span>' : ''}</h3><p>${why}</p></div>`); return t;
 }));
 // One flat sheet for a section that's only for reading. Its pictures and words sit straight on it
 const sheet = g => { const s = el('div', 'card sheet'); s.append(g); return s; };
@@ -279,8 +280,8 @@ const fourWays = (slug, react, html, needs, rules, note = 'Installs as a package
   React: ['jsx', react, note],
   'Copy code': ['shell', () => `npx shadcn@latest add https://crumbui.dev/r/${slug}.json`, 'Copies the files into your project, where you can edit them.'],
   HTML: ['html', html, needs],
-  'AI agents': ['shell', () => `# Add the whole kit\nnpx skills add crumbui\n\n# Or one page, as plain text\ncrumbui.dev/${slug}.md`, rules],
-}, 'Generated from the example. The package isn’t published yet.');
+  'AI agents': ['shell', () => `# This page, as plain text\nhttps://crumbui.dev/${slug}.md\n\n# A list of every page\nhttps://crumbui.dev/llms.txt`, rules],
+}, `Generated from the example.${NOT_YET}`);
 const imports = (...parts) => `// npm install crumbui\nimport { ${parts.sort().join(', ')} } from "crumbui"\n\n`;
 const sheets = (...files) => ['tokens', ...files].map(f => `<link rel="stylesheet" href="${f}.css">\n`).join('') + '\n';
 // <Tag a b />, on one line when it's short
@@ -320,7 +321,7 @@ const testedList = slug => {
 // The pattern. Every page has these sections, in this order and with these names. One with nothing to show still says so
 const pageOf = ({ top, add, usage, tall, similar, props, states, behaviour, access }) => {
   const none = (id, title, text) => section(id, title, text);
-  if (top.controls?.parts) countProps(top.controls, props, `#/${top.md.replace('.md', '')}/props`);
+  if (top.controls?.parts) countProps(top.controls, props, `/${top.md.replace('.md', '')}#props`);
   const parts = [
     tryIt(top), add.section,
     section('usage', 'Usage', '', sheet(usageTiles(usage, tall))),

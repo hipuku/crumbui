@@ -5,7 +5,7 @@ import { open, openProps, slugs } from './pages.js';
 const title = page => page.locator('main h1');
 
 test('a section link opens the page at that section', async ({ page }) => {
-  await open(page, 'dialog/props');
+  await open(page, 'dialog#props');
   await expect(page.locator('#props')).toBeInViewport();
 });
 
@@ -14,12 +14,23 @@ test('Back returns to the same place', async ({ page }) => {
   await page.waitForTimeout(600);
   await page.evaluate(() => scrollTo(0, 1500));
   await page.waitForTimeout(400);
-  await page.evaluate(() => { location.hash = '#/table'; });
+  await page.locator('#nav a[href="/table"]').evaluate(a => a.click());
   await expect(title(page)).toHaveText('Table');
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await page.goBack();
   await expect(title(page)).toHaveText('Button');
   await expect.poll(() => page.evaluate(() => Math.abs(scrollY - 1500))).toBeLessThan(5);
+});
+
+test('every page has its own address, title and description, without any script', async ({ request }) => {
+  const titles = new Set();
+  for (const slug of ['', 'installation', 'tokens', 'accessibility', 'ai-agents', ...slugs]) {
+    const html = await (await request.get(`/${slug}`)).text(), [, name] = html.match(/<title>(.+?)<\/title>/), [, about] = html.match(/<meta name="description" content="(.+?)">/);
+    titles.add(name); expect(about.length).toBeGreaterThan(20); expect(html).toContain(`<link rel="canonical" href="https://crumbui.dev/${slug}">`);
+  }
+  expect(titles.size).toBe(slugs.length + 5);
+  expect(await (await request.get('/sitemap.xml')).text()).toContain('<loc>https://crumbui.dev/button</loc>');
+  expect((await request.get('/share.png')).headers()['content-type']).toBe('image/png');
 });
 
 test('an unknown address says so', async ({ page }) => {
@@ -63,7 +74,7 @@ test('search goes to a prop', async ({ page }) => {
   await page.locator('.finder input').fill('button loading');
   await expect(first).toHaveAttribute('data-find', 'loading');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/button\/props$/);
+  await expect(page).toHaveURL(/\/button#props$/);
   await expect(page.locator('[data-found]')).toBeInViewport();
 });
 
@@ -125,9 +136,9 @@ test('leaving a page resets its example', async ({ page }) => {
   const start = await size.inputValue();
   await size.selectOption('large');
   await expect(page.locator('.stage .crumb-button').first()).toHaveAttribute('data-size', 'large');
-  await page.evaluate(() => { location.hash = '#/card'; });
+  await page.locator('#nav a[href="/card"]').evaluate(a => a.click());
   await expect(title(page)).toHaveText('Card');
-  await page.evaluate(() => { location.hash = '#/button'; });
+  await page.locator('#nav a[href="/button"]').evaluate(a => a.click());
   await expect(title(page)).toHaveText('Button');
   expect(await size.inputValue()).toBe(start);
   await expect(page.locator('.play .prop-table').first()).toBeHidden();

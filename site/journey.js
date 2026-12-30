@@ -143,12 +143,12 @@ export function journey() {
 
   const settings = new MutationObserver(m => { if (!show.isConnected) return finish(); if (m.some(x => x.attributeName === 'data-theme')) { values(); for (const n of SHOWN) if (inside(1, `[data-token="${n}"]`).hasAttribute('data-changed')) token(n, true); if (at === 2) flip(other.hasAttribute('data-on')); } if (m.some(x => x.attributeName === 'data-calm') && gsap) { if (calm()) play(false); still(); wind(); } });
   const watch = new IntersectionObserver(([e]) => { const first = e.isIntersecting && !show.dataset.on; seen = e.isIntersecting; if (first && gsap) begin(); run(); }, { threshold: .5 }), gone = () => { if (!show.isConnected) finish(); };
-  function finish() { waits.forEach(clearTimeout); time?.kill(); clock?.kill(); settings.disconnect(); watch.disconnect(); document.removeEventListener('visibilitychange', run); removeEventListener('hashchange', gone); }
+  function finish() { waits.forEach(clearTimeout); time?.kill(); clock?.kill(); settings.disconnect(); watch.disconnect(); document.removeEventListener('visibilitychange', run); removeEventListener('pagechange', gone); }
   // The first slide builds itself when someone gets to it
   function begin() { show.dataset.on = ''; if (calm()) play(false); still(); go(0); }
   requestAnimationFrame(() => {
     if (!show.isConnected) return; values(); const twin = pictures[2].firstChild.cloneNode(true); twin.querySelectorAll('[id], [for], [aria-labelledby], [aria-describedby]').forEach(n => { for (const a of ['id', 'for', 'aria-labelledby', 'aria-describedby']) n.removeAttribute(a); }); other.append(twin);
-    settings.observe(document.documentElement, { attributes: true, attributeFilter: ['data-calm', 'data-theme'] }); document.addEventListener('visibilitychange', run); addEventListener('hashchange', gone); mark();
+    settings.observe(document.documentElement, { attributes: true, attributeFilter: ['data-calm', 'data-theme'] }); document.addEventListener('visibilitychange', run); addEventListener('pagechange', gone); mark();
     import('gsap').then(a => { if (!show.isConnected) return; gsap = a.gsap; watch.observe(pane); }).catch(() => {});
   });
   steps.forEach((b, i) => { b.onclick = () => { if (!gsap) return; show.dataset.on = ''; play(false); go(i); }; });

@@ -11,7 +11,7 @@ const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.mi
 export async function measure(page, slug) {
   const found = {}, press = []; let stops = 0; const unseen = [];
   for (const theme of ['light', 'dark']) {
-    await page.goto('about:blank'); await page.goto(`/#/${slug}`); await page.evaluate(t => localStorage.setItem('theme', t), theme); await page.reload();
+    await page.goto('about:blank'); await page.goto(`/${slug}`); await page.evaluate(t => localStorage.setItem('theme', t), theme); await page.reload();
     await page.waitForSelector('#states'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(600);
     // Tab through the example. Each stop has to look different while it has the focus
     if (theme === 'light') {

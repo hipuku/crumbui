@@ -1,7 +1,8 @@
+import { NOT_YET } from '../published.js';
 import { el, rest, bar, tab, enter, stateTiles, behaviourTiles, buttonOrLink, button, addIt, wrap, pageOf, propControls, inside, safe } from '../site.js';
 
 // &#8288; keeps the arrow next to the last word
-const link = (words, { variant = 'inline', muted = false, arrow = false, newTab = false, href = '#/link', look = '' } = {}) =>
+const link = (words, { variant = 'inline', muted = false, arrow = false, newTab = false, href = '/link', look = '' } = {}) =>
   `<a class="crumb-link" data-variant="${variant}"${muted ? ' data-muted' : ''} href="${href}"${newTab ? ' target="_blank" rel="noreferrer"' : ''}${look ? ` data-look="${look}"` : ''}><span class="crumb-link-label">${words}</span>${arrow ? `&#8288;<span class="crumb-link-arrow" data-to="${newTab ? 'out' : 'forward'}" aria-hidden="true"></span>` : ''}${newTab ? '<span class="crumb-link-note"> (opens in a new tab)</span>' : ''}</a>`;
 
 export default function () {
@@ -9,7 +10,7 @@ export default function () {
   const WORDS = 'Brand rules', set = { variant: 'inline', children: WORDS, muted: false, arrow: false, newTab: false };
   const words = () => set.children.trim() || WORDS, stage = el('p', 'sample');
   const draw = () => {
-    const a = link(safe(words()), { variant: set.variant, muted: set.muted, arrow: set.arrow, newTab: set.newTab, href: '#/button' });
+    const a = link(safe(words()), { variant: set.variant, muted: set.muted, arrow: set.arrow, newTab: set.newTab, href: '/button' });
     stage.innerHTML = set.variant === 'inline' ? `${a} show how much space to leave around the logo, and which colours to use with it.` : a;
   };
   draw();
@@ -28,8 +29,8 @@ export default function () {
     React: ['jsx', react, 'Installs as a package. Also works with your router’s link component.'],
     'Copy code': ['shell', () => 'npx shadcn@latest add https://crumbui.dev/r/link.json', 'Copies the files into your project, where you can edit them.'],
     HTML: ['html', html, 'Works with Vue, Svelte or plain HTML.'],
-    'AI agents': ['shell', () => '# Add the whole kit\nnpx skills add crumbui\n\n# Or one page, as plain text\ncrumbui.dev/link.md', 'Includes the usage rules, such as avoiding “Click here”.'],
-  }, 'The code matches the example above. The package isn’t published yet.');
+    'AI agents': ['shell', () => '# This page, as plain text\nhttps://crumbui.dev/link.md\n\n# A list of every page\nhttps://crumbui.dev/llms.txt', 'Includes the usage rules, such as avoiding “Click here”.'],
+  }, `The code matches the example above.${NOT_YET}`);
 
   // Usage: a picture of the right way, what to do, and what not to do
   const text = h => `<p class="small">${h}</p>`;

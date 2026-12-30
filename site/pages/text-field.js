@@ -1,3 +1,4 @@
+import { NOT_YET } from '../published.js';
 import { el, wait, bar, slow, tab, stateTiles, similarTiles, behaviourTiles, addIt, field as buttonField, make, svg, tag, pageOf, propControls, attr, safe, quote } from '../site.js';
 import { textField } from '../../src/text-field/text-field-html.js';
 import { A } from './text-area.js';
@@ -53,8 +54,8 @@ export default function () {
     React: ['jsx', react, 'Installs as a package. Accepts every input attribute, such as name and required.'],
     'Copy code': ['shell', () => 'npx shadcn@latest add https://crumbui.dev/r/text-field.json', 'Copies the files into your project, where you can edit them.'],
     HTML: ['html', html, 'Also needs text-field-html.js, which handles clearing, showing passwords and errors.'],
-    'AI agents': ['shell', () => '# Add the whole kit\nnpx skills add crumbui\n\n# Or one page, as plain text\ncrumbui.dev/text-field.md', 'Includes the usage rules, such as writing errors that explain the fix.'],
-  }, 'Generated from the example. The package isn’t published yet.');
+    'AI agents': ['shell', () => '# This page, as plain text\nhttps://crumbui.dev/text-field.md\n\n# A list of every page\nhttps://crumbui.dev/llms.txt', 'Includes the usage rules, such as writing errors that explain the fix.'],
+  }, `Generated from the example.${NOT_YET}`);
   draw();
 
   // Usage: a picture of the right way, what to do, and what not to do

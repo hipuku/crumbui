@@ -35,7 +35,7 @@ test('every section has its own address', async ({ page }) => {
     await open(page, g.slug);
     for (const { id } of g.sections) await expect(page.locator(`[id="${id}"]`)).toHaveCount(1);
   }
-  await open(page, 'installation/theme');
+  await open(page, 'installation#theme');
   await expect(page.locator('#theme')).toBeInViewport();
 });
 
@@ -62,7 +62,7 @@ test('the homepage links to every page', async ({ page }) => {
   await expect(page.locator('#nav')).toBeHidden();
   await expect(page.locator('main > section > h2, .home-head > h2')).toHaveText(['Getting started', 'Features', 'Components']);
   const links = await page.locator('main a').evaluateAll(a => a.map(x => x.getAttribute('href')));
-  for (const slug of [...slugs, ...all.map(g => g.slug)]) expect(links).toContain(`#/${slug}`);
+  for (const slug of [...slugs, ...all.map(g => g.slug)]) expect(links).toContain(`/${slug}`);
   await page.getByRole('link', { name: 'See the components' }).click();
   await expect(page.locator('#components')).toBeInViewport();
   await expect(page.locator('main footer a')).toHaveAttribute('href', 'mailto:hello@crumbui.dev');
@@ -288,7 +288,7 @@ test('the components show as a list, and it’s remembered', async ({ page }) =>
   await page.locator('.home-head input[value="list"]').check({ force: true });
   await expect(page.locator('.masonry')).toBeHidden();
   const rows = page.locator('.home-list a');
-  expect(await rows.evaluateAll(all => all.map(a => a.hash.slice(2)))).toEqual([...slugs].sort());
+  expect(await rows.evaluateAll(all => all.map(a => a.pathname.slice(1)))).toEqual([...slugs].sort());
   await expect.poll(() => rows.locator('> span').evaluateAll(all => all.filter(n => !n.textContent).length)).toBe(0);
   await page.reload();
   await expect(page.locator('.home-list')).toBeVisible();

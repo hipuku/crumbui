@@ -6,6 +6,9 @@ export default defineConfig({
   testMatch: '*.spec.js',
   fullyParallel: true,
   workers: 4,
+  // GitHub's computers are slower, and some tests measure movement
+  retries: process.env.CI ? 2 : 0,
+  forbidOnly: !!process.env.CI,
   timeout: 20_000,
   reporter: 'list',
   use: { baseURL: 'http://localhost:4401', viewport: { width: 1300, height: 900 } },

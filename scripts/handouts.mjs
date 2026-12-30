@@ -1,0 +1,24 @@
+// The files the website hands out: r/*.json for the copy command, *.md for each page as text, and llms.txt
+import { readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { SRC, read, slugs } from './kit.mjs';
+
+const SITE = 'https://crumbui.dev';
+const file = async path => ({ path, type: 'registry:file', target: `components/crumb/${path}`, content: await read(path) });
+const item = (name, title, files, needs = []) => JSON.stringify({ $schema: 'https://ui.shadcn.com/schema/registry-item.json', name, type: 'registry:component', title, registryDependencies: needs.map(n => `${SITE}/r/${n}.json`), files }, null, 2);
+
+/** Every file, as [address, text] */
+export async function handouts() {
+  const all = new Map([['r/tokens.json', item('tokens', 'Tokens', [await file('tokens.css')])]]), lines = [];
+  for (const slug of await slugs()) {
+    const md = await read(slug, `${slug}.md`), [, title, about] = md.match(/^# (.+)\n+([^\n]+)/);
+    all.set(`${slug}.md`, md); lines.push(`- [${title}](${SITE}/${slug}.md): ${about}`);
+    // The -html scripts are for pages without React
+    const files = await Promise.all((await readdir(join(SRC, slug))).filter(f => /\.(tsx?|css|js)$/.test(f) && !f.endsWith('-html.js')).map(f => file(`${slug}/${f}`)));
+    const needs = new Set(['tokens']);
+    for (const { content } of files) for (const [, other] of content.matchAll(/(?:from|import) ['"]\.\.\/([\w-]+)\//g)) if (other !== slug) needs.add(other);
+    all.set(`r/${slug}.json`, item(slug, title, files, [...needs]));
+  }
+  all.set('llms.txt', `# Crumb UI\n\n> A React UI kit with ${lines.length} components. The styling is plain CSS, in light and dark.\n\n## Components\n\n${lines.join('\n')}\n`);
+  return all;
+}

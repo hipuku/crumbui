@@ -1,0 +1,18 @@
+/* Tooltip. A few words that name a button. Needs tokens.css. */
+.crumb-tooltip {
+  box-sizing:border-box; position:relative; isolation:isolate; display:flex; gap:var(--crumb-space-8); width:max-content; max-width:calc(5 * var(--crumb-space-48)); padding:var(--crumb-space-4) var(--crumb-space-8);
+  border-radius:var(--crumb-radius-label); color:var(--crumb-color-on-ink); font:var(--crumb-text-label); text-align:start; text-wrap:pretty; overflow-wrap:anywhere;
+  opacity:0; translate:calc(var(--from-x, 0) * var(--crumb-space-4)) calc(var(--from, 1) * var(--crumb-space-4)); transition:opacity var(--crumb-time-quick) linear, translate 0s linear var(--crumb-time-quick);
+}
+/* The dark shape is its own layer, so it can change width while it moves to the next button */
+.crumb-tooltip::before { content:""; position:absolute; z-index:-1; inset:0; border-radius:inherit; background:var(--crumb-color-ink); }
+.crumb-tooltip[popover] { position:fixed; inset:auto; margin:0; border:0; background:none; overflow:visible; }
+.crumb-tooltip[popover]:not(:popover-open) { display:none; }
+.crumb-tooltip[data-open] { opacity:1; translate:0 0; transition:opacity var(--crumb-time-quick) linear, translate var(--crumb-time-swap) var(--crumb-ease-out); }
+.crumb-tooltip:not([data-open]) { pointer-events:none; }
+/* Moving from one button to the next: no fading */
+.crumb-tooltip[data-jump] { transition:none; }
+.crumb-tooltip-keys { color:color-mix(in srgb, currentColor 65%, transparent); white-space:nowrap; }
+
+@media (prefers-reduced-motion:reduce) { .crumb-tooltip, .crumb-tooltip[data-open] { translate:0 0; transition:opacity var(--crumb-time-quick) linear; } }
+@media (forced-colors:active) { .crumb-tooltip { outline:1px solid CanvasText; color:CanvasText; } .crumb-tooltip::before { background:Canvas; } }

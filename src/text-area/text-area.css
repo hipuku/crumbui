@@ -1,0 +1,18 @@
+/* Text area. Text field with more than one line. Needs tokens.css and text-field.css.
+   Starts at --rows lines, grows with the text, and scrolls after --max lines. */
+.crumb-text-area { --rows:3; --max:10; --gap:calc((var(--h) - 1lh) / 2); }   /* --gap puts the first line where Text field's is */
+.crumb-text-area .crumb-field-box { height:auto; overflow:clip; transition:background-color var(--crumb-time-swap) linear, box-shadow var(--crumb-time-swap) linear, height var(--crumb-time-swap) var(--crumb-ease-out); }
+.crumb-text-area .crumb-field-input {
+  display:block; box-sizing:border-box; height:auto; resize:none; field-sizing:content;
+  padding-block:var(--gap); min-height:calc(var(--rows) * 1lh + 2 * var(--gap)); max-height:calc(var(--max) * 1lh + 2 * var(--gap));
+  overflow-y:auto; scroll-padding-block:var(--gap); overscroll-behavior:contain; overflow-wrap:break-word; scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--crumb-color-muted) 50%, transparent) transparent;
+  clip-path:inset(1px round calc(var(--r) - 1px));   /* scrolled text stays inside the line */
+}
+
+/* The count sits at the end of the label's line, so nothing moves when it appears */
+.crumb-text-area-count { margin-inline-start:auto; font-weight:400; white-space:nowrap; color:var(--crumb-color-muted); opacity:0; transition:opacity var(--crumb-time-swap) linear, color var(--crumb-time-swap) linear; }
+.crumb-text-area-count[data-show] { opacity:1; } .crumb-text-area-count[data-over] { color:var(--crumb-color-error-text); }
+.crumb-text-area-say { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* Reduced motion: the new height applies at once */
+@media (prefers-reduced-motion:reduce) { .crumb-text-area .crumb-field-box { transition:background-color var(--crumb-time-swap) linear, box-shadow var(--crumb-time-swap) linear; } }

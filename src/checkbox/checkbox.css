@@ -1,6 +1,8 @@
 /* Checkbox. Works in any framework. Needs tokens.css and text-field.css, which holds the sizes, the description and the error.
    One: .crumb-field.crumb-checkbox. Several: .crumb-checkbox inside .crumb-field.crumb-checkbox-group. */
 .crumb-checkbox, .crumb-checkbox-group { --box:var(--crumb-space-20); --gap:var(--crumb-space-12); }
+/* An empty box needs an edge to be seen, unlike a field, which has words in it. Set once, on the outside, so an error or prefers-contrast can still change it */
+@media not (prefers-contrast:more) { .crumb-checkbox-group, .crumb-checkbox:where(.crumb-field) { --edge:var(--crumb-color-line-field); } }
 /* The box lines up with labels and fields. The row can only be seen on hover, so it reaches 12 past them */
 .crumb-checkbox { position:relative; min-width:0; margin-inline:calc(-1 * var(--pad)); } .crumb-checkbox:has(> .crumb-checkbox-row[data-hide-label]) { margin-inline:0; }
 /* The whole row can be pressed. It has the same height and corners as a field */

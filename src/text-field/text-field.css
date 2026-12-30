@@ -1,8 +1,8 @@
 /* Text field. Works in any framework. Needs tokens.css and spinner.css.
-   A flat fill with a thin edge, so an empty field can be seen (3:1, WCAG 1.4.11). Put it on a card, not on the page background. */
+   A flat fill with no edge until it has the focus or an error. The fill is under 3:1 against a card (WCAG 1.4.11). With prefers-contrast:more it gets a dark edge. */
 .crumb-field {
   --h:var(--crumb-height-control); --r:var(--crumb-radius-control); --pad:var(--crumb-space-12); --text:var(--crumb-text-body);
-  --fill:var(--crumb-color-field); --lift:var(--crumb-color-surface); --edge:var(--crumb-color-line-field); --line:var(--crumb-color-focus);   /* --edge is the line at rest, --line the one with focus. --lift is what the fill moves towards on hover */
+  --fill:var(--crumb-color-field); --lift:var(--crumb-color-surface); --edge:transparent; --line:var(--crumb-color-focus);   /* --edge is the line at rest, --line the one with focus. --lift is what the fill moves towards on hover */
   position:relative; display:grid; min-width:0; text-align:start; color:var(--crumb-color-ink);
 }
 .crumb-field[data-size="small"] { --h:var(--crumb-height-small); --r:var(--crumb-radius-small); --text:var(--crumb-text-small); }

@@ -1,0 +1,18 @@
+/* Radio. Works in any framework. Needs tokens.css, text-field.css and checkbox.css, which holds the row, the group and the sizes.
+   Options are .crumb-checkbox.crumb-radio, inside .crumb-field.crumb-checkbox-group.crumb-radio-group. */
+.crumb-radio .crumb-checkbox-box { --far:calc(var(--box) * .7); border-radius:var(--crumb-radius-round); overflow:hidden; }
+/* The blue only fades, because the dot does the moving. It stays until the old dot has left, and is there before the new one arrives. A browser counts a group with nothing chosen as "indeterminate", so this is for :checked only */
+.crumb-radio .crumb-checkbox-input + .crumb-checkbox-box::before { scale:1; transition:opacity var(--crumb-time-quick) linear var(--crumb-time-press); }
+.crumb-radio .crumb-checkbox-input:checked + .crumb-checkbox-box::before { transition:opacity var(--crumb-time-press) linear; }
+.crumb-radio .crumb-checkbox-input:not(:checked) + .crumb-checkbox-box::before { opacity:0; }
+
+/* Nothing chosen yet: the dot waits in the middle, and grows when it's chosen */
+.crumb-radio .crumb-checkbox-box::after { content:""; position:relative; width:var(--crumb-space-8); height:var(--crumb-space-8); border-radius:inherit; background:currentColor; opacity:0; scale:0; transition:scale var(--crumb-time-quick) linear, opacity 1ms linear var(--crumb-time-quick); }
+/* One is chosen: the other dots wait out of sight, on the side facing it. So a dot leaves towards the new choice, and arrives from the old one */
+.crumb-radio-group:has(.crumb-checkbox-input:checked) .crumb-checkbox-box::after { scale:1; translate:0 calc(var(--far) * -1); transition:translate var(--crumb-time-move) var(--crumb-ease-out), opacity 1ms linear var(--crumb-time-move), scale 0s linear var(--crumb-time-move); }
+.crumb-radio-group .crumb-radio:has(~ .crumb-radio .crumb-checkbox-input:checked) .crumb-checkbox-box::after { translate:0 var(--far); }
+.crumb-radio-group .crumb-radio .crumb-checkbox-input:checked + .crumb-checkbox-box::after { opacity:1; scale:1; translate:0 0; transition:translate var(--crumb-time-move) var(--crumb-ease-out), opacity 1ms linear, scale var(--crumb-time-move) var(--crumb-ease-settle); transition-delay:calc(var(--crumb-time-press) / 2); }
+
+/* Reduced motion: fades only */
+@media (prefers-reduced-motion:reduce) { .crumb-radio-group .crumb-radio.crumb-radio .crumb-checkbox-input + .crumb-checkbox-box::after { translate:0 0; scale:1; transition:opacity var(--crumb-time-quick) linear; } }
+@media (forced-colors:active) { .crumb-radio .crumb-checkbox-input:not(:checked) + .crumb-checkbox-box { background:Canvas; } .crumb-radio .crumb-checkbox-box::after { forced-color-adjust:none; background:HighlightText; } }

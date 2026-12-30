@@ -1,0 +1,46 @@
+/* Select. Text field's look, with a list. Needs tokens.css and text-field.css.
+   Inside is the browser's own <select>, so forms, required and saved addresses work as usual.
+   Without select-html.js, and on phones, it opens the device's own list. */
+.crumb-select .crumb-field-box { position:relative; cursor:pointer; }
+/* The select reaches the edges, so pressing anywhere opens it. 16 for the arrow, and 8 before it */
+.crumb-select .crumb-field-input { cursor:pointer; margin-inline:calc(-1 * var(--pad)); padding-inline:var(--pad) calc(var(--pad) + var(--crumb-space-16) + var(--crumb-space-8)); border-radius:inherit; white-space:nowrap; overflow:hidden; }
+.crumb-select .crumb-field-input:has(option[value=""][hidden]:checked) { color:var(--crumb-color-muted); }
+.crumb-select .crumb-field-input:disabled { color:inherit; }
+.crumb-select .crumb-field-input :is(option, optgroup) { color:var(--crumb-color-ink); background:var(--crumb-color-floating); }
+/* The arrow flips through a flat line */
+.crumb-select .crumb-field-box > svg { position:absolute; inset-inline-end:var(--pad); pointer-events:none; transition:scale var(--crumb-time-swap) var(--crumb-ease-out); } .crumb-select .crumb-field-box > svg path { vector-effect:non-scaling-stroke; }
+.crumb-select[data-open] .crumb-field-box > svg { scale:1 -1; }
+/* Open: the same line as typing */
+.crumb-select[data-open] .crumb-field-box.crumb-field-box { background:color-mix(in srgb, var(--fill), var(--lift) 50%); box-shadow:inset 0 0 0 2px var(--line); }
+
+/* The list. It gets --h, --r and --text from the field, so it matches the field's size.
+   Its corner is the row's corner plus the gap of 4 */
+.crumb-list {
+  box-sizing:border-box; padding:var(--crumb-space-4); border-radius:calc(var(--r) + var(--crumb-space-4));
+  background:var(--crumb-color-floating); color:var(--crumb-color-ink); box-shadow:var(--crumb-shadow-floating); font:var(--text); text-align:start;
+  overflow-y:auto; overscroll-behavior:contain; scroll-padding:var(--crumb-space-4); scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--crumb-color-muted) 50%, transparent) transparent;
+  user-select:none; -webkit-user-select:none; outline:none;
+  opacity:0; translate:calc(var(--from-x, 0) * var(--crumb-travel)) calc(var(--from, -1) * var(--crumb-travel)); --out:var(--crumb-time-quick); --hold:0s; transition:opacity var(--out) linear var(--hold), translate 0s linear calc(var(--out) + var(--hold));
+}
+/* Opens with a slide. Closes with a fade only: it stays still, and goes back to the start once it can't be seen */
+.crumb-list[data-open] { opacity:1; translate:0 0; transition:opacity var(--crumb-time-quick) linear, translate var(--crumb-time-swap) var(--crumb-ease-out); }
+/* After choosing, a slower fade that starts while the tick draws, so it's one movement */
+.crumb-list[data-picked] { --out:var(--crumb-time-swap); --hold:var(--crumb-time-press); }
+/* At most eight and a half rows, so the cut-off row shows there's more */
+.crumb-list[popover] { position:fixed; inset:auto; margin:0; border:0; width:max-content; max-width:calc(100vw - var(--crumb-space-16)); max-height:min(var(--room, 100vh), calc(8.5 * var(--h) + var(--crumb-space-4))); }
+.crumb-list-row { position:relative; display:flex; align-items:center; gap:var(--crumb-space-16); height:var(--h); padding:0 var(--crumb-space-8); border-radius:var(--r); cursor:pointer; }
+.crumb-list-row > span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.crumb-list-row[aria-disabled] { color:var(--crumb-color-disabled-text); cursor:default; }
+.crumb-list-group { display:flex; align-items:end; height:var(--h); padding:0 var(--crumb-space-8) var(--crumb-space-8); box-sizing:border-box; font:var(--crumb-text-label); color:var(--crumb-color-muted); }
+/* The tick draws when a row is picked */
+.crumb-list-row svg { flex:none; width:16px; height:16px; fill:none; stroke:var(--crumb-color-blue); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:100 100; stroke-dashoffset:100; opacity:0; }
+.crumb-list-row[aria-selected="true"] svg { stroke-dashoffset:0; opacity:1; } .crumb-list[data-picked] .crumb-list-row svg { transition:opacity var(--crumb-time-press) linear; } .crumb-list[data-picked] .crumb-list-row[aria-selected="true"] svg { transition:stroke-dashoffset var(--crumb-time-swap) var(--crumb-ease-out); }
+/* The highlight slides between rows. Each group has its own, so it fades over a group's name instead of sliding across it */
+.crumb-list-mark { position:absolute; inset-inline:var(--crumb-space-4); top:0; height:var(--h); border-radius:var(--r); background:var(--crumb-color-hover); translate:0 var(--y, 0); opacity:0; transition:translate var(--crumb-time-quick) var(--crumb-ease-out), opacity var(--crumb-time-quick) linear; pointer-events:none; }
+.crumb-list-mark[data-show] { opacity:1; } .crumb-list-mark[data-jump] { transition:none; }
+
+/* Reduced motion: fades only */
+@media (prefers-reduced-motion:reduce) { .crumb-list, .crumb-list[data-open] { translate:0 0; transition:opacity var(--crumb-time-quick) linear; } .crumb-list-mark, .crumb-list-row svg, .crumb-select .crumb-field-box > svg { transition:none !important; } }
+/* More contrast: outlines */
+@media (prefers-contrast:more) { .crumb-list { outline:1px solid var(--crumb-color-line-field); } .crumb-list-mark { box-shadow:inset 0 0 0 1px var(--crumb-color-ink); } }
+@media (forced-colors:active) { .crumb-list { outline:1px solid CanvasText; } .crumb-list-mark { outline:2px solid Highlight; outline-offset:-2px; } }

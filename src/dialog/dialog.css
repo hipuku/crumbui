@@ -1,0 +1,35 @@
+/* Dialog. A window over the page. Needs tokens.css and button.css. Drawer uses the parts inside it too. */
+.crumb-dialog {
+  --pad:var(--crumb-space-24); --x:50%; --y:50%;                    /* --x and --y are where it opens from. The script sets them */
+  box-sizing:border-box; width:calc(10 * var(--crumb-space-48)); max-width:calc(100vw - var(--crumb-space-32)); max-height:calc(100dvh - var(--crumb-space-32)); margin:auto; padding:0; border:0; border-radius:var(--crumb-radius-card);
+  background:var(--crumb-color-floating); color:var(--crumb-color-ink); box-shadow:var(--crumb-shadow-floating); font:var(--crumb-text-body); text-align:start; outline:none; overflow:hidden;
+  opacity:0; scale:.94; transform-origin:var(--x) var(--y); transition:opacity var(--crumb-time-quick) linear, scale var(--crumb-time-swap) var(--crumb-ease-out);
+}
+.crumb-dialog[data-size="small"] { width:calc(8 * var(--crumb-space-48)); } .crumb-dialog[data-size="large"] { width:calc(15 * var(--crumb-space-48)); }
+.crumb-dialog[open] { display:flex; flex-direction:column; }
+/* Grows from the button that opened it, and goes back towards it */
+.crumb-dialog[data-open] { opacity:1; scale:1; transition:opacity var(--crumb-time-swap) linear, scale var(--crumb-time-settle) var(--crumb-ease-out); }
+.crumb-dialog:not([data-open]) { pointer-events:none; }
+.crumb-dialog::backdrop { background:var(--crumb-color-scrim); opacity:0; transition:opacity var(--crumb-time-swap) linear; } .crumb-dialog[data-open]::backdrop { opacity:1; }
+
+/* Inside: a title, content that scrolls, and buttons that stay at the bottom. 24 from every edge to what you can see */
+.crumb-dialog-form { display:flex; flex-direction:column; min-height:0; flex:1; margin:0; }
+.crumb-dialog-head { flex:none; padding:var(--pad) var(--pad) 0; } .crumb-dialog:has(> .crumb-dialog-close) .crumb-dialog-head { padding-inline-end:calc(var(--pad) + var(--crumb-height-control) + var(--crumb-space-8)); }
+.crumb-dialog-title { margin:0; font:var(--crumb-text-heading); letter-spacing:var(--crumb-track-heading); text-wrap:balance; } .crumb-dialog-text { margin:var(--crumb-space-4) 0 0; color:var(--crumb-color-muted); text-wrap:pretty; }
+.crumb-dialog-content { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--crumb-color-muted) 50%, transparent) transparent; display:grid; align-content:start; gap:var(--crumb-space-16); padding:var(--crumb-space-16) var(--pad) var(--pad); }
+.crumb-dialog-actions { flex:none; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:var(--crumb-space-8); padding:var(--pad); } .crumb-dialog-content + .crumb-dialog-actions { padding-top:var(--crumb-space-16); } .crumb-dialog-content:has(+ .crumb-dialog-actions) { padding-bottom:var(--crumb-space-8); }
+.crumb-dialog-head:last-child { padding-bottom:var(--pad); }
+/* A hairline, only while there's more to scroll to */
+.crumb-dialog-content { border-block:1px solid transparent; transition:border-color var(--crumb-time-quick) linear; } .crumb-dialog-content[data-above] { border-top-color:var(--crumb-color-line); } .crumb-dialog-content[data-below] { border-bottom-color:var(--crumb-color-line); } .crumb-dialog-content[data-above] { margin-top:var(--crumb-space-12); padding-top:var(--crumb-space-4); }
+/* With almost no room, everything scrolls together under the cross */
+.crumb-dialog[data-tight] .crumb-dialog-form { overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; } .crumb-dialog[data-tight] .crumb-dialog-content { flex:none; overflow:visible; } .crumb-dialog[data-tight] > .crumb-dialog-close { background:var(--crumb-color-floating); }
+/* The cross lines up with the title. Its own padding hangs past the edge */
+.crumb-dialog-close { position:absolute; top:calc(var(--pad) - var(--crumb-space-12) + var(--crumb-space-4)); inset-inline-end:calc(var(--pad) - var(--crumb-space-8)); z-index:1; }
+.crumb-dialog-close svg { color:var(--crumb-color-muted); }
+
+/* Has to be answered: pressing outside does nothing but show that it's waiting */
+.crumb-dialog[data-nudge] { animation:crumb-dialog-nudge var(--crumb-time-settle) var(--crumb-ease-out); transform-origin:50% 50%; } @keyframes crumb-dialog-nudge { 40% { scale:1.012; } }
+
+@media (prefers-reduced-motion:reduce) { .crumb-dialog, .crumb-dialog[data-open] { scale:1; transition:opacity var(--crumb-time-swap) linear; } .crumb-dialog[data-nudge] { animation:none; } }
+@media (prefers-contrast:more) { .crumb-dialog { outline:1px solid var(--crumb-color-line-field); } }
+@media (forced-colors:active) { .crumb-dialog { outline:1px solid CanvasText; } }

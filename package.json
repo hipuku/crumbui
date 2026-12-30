@@ -5,6 +5,8 @@
   "license": "MIT",
   "author": "hipuku",
   "homepage": "https://crumbui.dev",
+  "repository": { "type": "git", "url": "git+https://github.com/hipuku/crumbui.git" },
+  "bugs": "https://github.com/hipuku/crumbui/issues",
   "keywords": ["react", "components", "ui-kit", "design-system", "accessibility", "dark-mode"],
   "type": "module",
   "sideEffects": true,
@@ -18,7 +20,7 @@
     "./package.json": "./package.json"
   },
   "files": ["dist"],
-  "engines": { "node": ">=22.12" },
+  "devEngines": { "runtime": { "name": "node", "version": ">=22.12", "onFail": "warn" } },
   "scripts": {
     "dev": "vite",
     "build": "npm run build:package && npm run build:site",

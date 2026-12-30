@@ -1,0 +1,32 @@
+/* Card. A surface for things that belong together. Flat when it's only for reading. A shadow means it opens something. Works in any framework, with no script. Needs tokens.css. */
+.crumb-card {
+  --pad:var(--crumb-space-16); --lift:calc(-1 * var(--crumb-space-4)); --ease-lift:cubic-bezier(.4, 0, .2, 1);
+  position:relative; box-sizing:border-box; display:flex; flex-direction:column; gap:var(--crumb-space-16); min-width:0; margin:0; padding:var(--pad); border-radius:var(--crumb-radius-card);
+  background:var(--crumb-color-surface); color:var(--crumb-color-ink); font:var(--crumb-text-body); text-align:start;
+}
+/* 24 when it holds a table or a list of plain text, which has no box of its own */
+.crumb-card[data-padding="wide"] { --pad:var(--crumb-space-24); }
+/* A picture or a preview at the top. 8 from the edges, so its corner is 20 minus 8 */
+.crumb-card-media { flex:none; margin:calc(var(--crumb-space-8) - var(--pad)) calc(var(--crumb-space-8) - var(--pad)) 0; border-radius:var(--crumb-radius-control); overflow:hidden; background:var(--crumb-color-sunken); } .crumb-card-media img { display:block; width:100%; height:100%; object-fit:cover; }
+.crumb-card-head { display:flex; align-items:flex-start; gap:var(--crumb-space-12); min-width:0; } .crumb-card-words { flex:1; min-width:0; }
+.crumb-card-title { margin:0; font:var(--crumb-text-strong); overflow-wrap:anywhere; } .crumb-card-text { margin:0; color:var(--crumb-color-muted); text-wrap:pretty; }
+/* What's at the end of the title lines up with its first line, and doesn't make it taller */
+.crumb-card-extra { flex:none; display:flex; align-items:center; gap:var(--crumb-space-8); height:20px; }
+.crumb-card-content { min-width:0; } .crumb-card-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:var(--crumb-space-8); margin-top:auto; }
+
+/* The whole card can be pressed. The title is the link, and its press area covers the card. Other buttons sit on top */
+.crumb-card-link { margin:0; padding:0; border:0; background:none; font:inherit; color:inherit; text-align:inherit; text-decoration:none; cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent; } .crumb-card-link::after { content:""; position:absolute; inset:0; border-radius:inherit; }
+.crumb-card-link::after { border-radius:var(--crumb-radius-card); }
+.crumb-card:has(.crumb-card-link) { box-shadow:var(--crumb-shadow-card); transition:background-color var(--crumb-time-settle) var(--ease-lift), box-shadow var(--crumb-time-settle) var(--ease-lift), translate var(--crumb-time-settle) var(--ease-lift); } .crumb-card:has(.crumb-card-link) :is(.crumb-card-extra, .crumb-card-actions) > * { z-index:1; }
+@media (hover:hover) and (pointer:fine) { .crumb-card:has(.crumb-card-link:hover) { background:var(--over, var(--crumb-color-surface)); box-shadow:var(--crumb-shadow-floating); translate:0 var(--lift); }
+  /* Covers the gap the card leaves underneath, so it doesn't drop again when the pointer is on its bottom edge */
+  .crumb-card-link:hover::before { content:""; position:absolute; inset:100% 0 var(--lift); } }
+.crumb-card[data-look="hover"] { background:var(--over, var(--crumb-color-surface)); box-shadow:var(--crumb-shadow-floating); translate:0 var(--lift); }
+.crumb-card:has(.crumb-card-link:active), .crumb-card[data-look="press"] { background:var(--down, var(--crumb-color-raised-press)); box-shadow:0 0 0 0 transparent; translate:0 0; transition-duration:var(--crumb-time-press); }
+.crumb-card-link:focus-visible::after, .crumb-card[data-look="focus"]::after { outline:2px solid var(--crumb-color-focus); outline-offset:2px; } .crumb-card[data-look="focus"]::after { content:""; position:absolute; inset:0; border-radius:inherit; }
+
+@media (prefers-reduced-motion:reduce) { .crumb-card { --lift:0px; } }
+@media (prefers-contrast:more) { .crumb-card { outline:1px solid var(--crumb-color-line-field); outline-offset:-1px; } }
+/* In the dark, a card is darker than a button, so its tints are too */
+[data-theme="dark"] .crumb-card { --over:var(--crumb-color-floating); --down:var(--crumb-color-surface); }
+@media (forced-colors:active) { .crumb-card { outline:1px solid CanvasText; outline-offset:-1px; } }

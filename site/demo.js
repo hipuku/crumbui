@@ -1,5 +1,5 @@
 // The screen at the top of the homepage: an example app where a design studio answers its clients' feedback, made of the kit's own components.
-// It's whole when the page opens, with three pointers using it. Scrolling past it sets off one movement, where it comes apart into its components. It's a picture, so nobody else can
+// It's whole when the page opens, with three pointers using it. Scrolling past it sets off one movement: it opens up a little, and each of the kit's components gets an outline and its name. It's a picture, so nobody else can
 import { el, button, slow, wait } from './site.js';
 import { SN } from './pages/side-navigation.js';
 import { BC } from './pages/breadcrumbs.js';
@@ -30,7 +30,9 @@ const ANSWERS = ['Agree', 'Agree with changes', 'Say no'], DOWN = '<svg class="c
 // A client's colours, from the kit's code colours: [colour, its name, the name of its token]
 const COLOURS = [['ink', 'Ink', 'text'], ['code-tag', 'Blue', 'primary'], ['code-keyword', 'Purple', 'accent'], ['code-value', 'Green', 'success'], ['code-quote', 'Teal', 'link']];
 export const POINTER = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.200 2.400 16.600 8.200a.9.9 0 0 1-.1 1.700l-5.300 1.500a1.500 1.500 0 0 0-1 1L8.500 17a.9.9 0 0 1-1.700.1L2 3.600a.9.9 0 0 1 1.200-1.200z"/></svg>';
-const part = (name, html) => `<div class="demo-part" data-part="${name}">${html}</div>`;
+// The parts that are components of the kit. The others are the app's own, and fade back when it opens up
+const NAMES = { nav: 'Side navigation', sent: 'Progress', me: 'Avatar', crumbs: 'Breadcrumbs', people: 'Avatar', theme: 'Segmented control', share: 'Button', filter: 'Segmented control', search: 'Text field', sort: 'Select', table: 'Table', view: 'Segmented control', size: 'Slider', status: 'Badge', write: 'Text area', send: 'Button', done: 'Button' };
+const part = (name, html) => `<div class="demo-part" data-part="${name}">${html}${NAMES[name] ? `<div class="demo-name"><svg><rect pathLength="1"/></svg>${B(NAMES[name])}</div>` : ''}</div>`;
 
 /** Puts the screen in `run`, the tall section that's scrolled through. The heading is in there already */
 export function demo(run) {
@@ -63,7 +65,7 @@ export function demo(run) {
   // Opens a row's feedback beside the list
   const choose = i => {
     rows.forEach((r, n) => r.setAttribute('aria-selected', n === i)); const [name, who] = PAGES[page].list[i], [where, by, comments] = PAGES[page].more[i];
-    title.textContent = name; facts[0].textContent = who; facts[1].innerHTML = `<a class="crumb-link" href="/">${where}</a>`; facts[2].textContent = by; label($('[data-part="status"] .crumb-badge'), badge(i).textContent.trim()); list.replaceChildren(...comments.map(c => li(...c))); trim(); arrange();
+    title.textContent = name; facts[0].textContent = who; facts[1].innerHTML = `<a class="crumb-link" href="/">${where}</a>`; facts[2].textContent = by; label($('[data-part="status"] .crumb-badge'), badge(i).textContent.trim()); list.replaceChildren(...comments.map(c => li(...c))); trim();
   };
   const ship = (i, is) => { label(badge(i), is); if (rows[i].getAttribute('aria-selected') === 'true') label($('[data-part="status"] .crumb-badge'), is); };
   const total = n => { move($('.crumb-progress'), n / 7, `${n} of 7`); const left = open3.map((v, i) => i === page ? 7 - n : v), counts = app.querySelectorAll('.crumb-nav-count'); [left.reduce((a, b) => a + b), ...left].forEach((v, i) => { counts[i].textContent = v; }); };
@@ -76,13 +78,9 @@ export function demo(run) {
   // The conversation keeps as many as fit. A new one comes in at the end, and the first ones go
   const extra = () => { const all = [...list.children], over = all.length ? all.at(-1).offsetTop + all.at(-1).offsetHeight - list.clientHeight : 0; if (over <= 0 || !list.clientHeight) return [0, 0]; const n = all.findIndex(x => x.offsetTop >= over); return n < 1 ? [all.length - 1, all.at(-1).offsetTop] : [n, all[n].offsetTop]; };
   const trim = () => { const [n] = extra(); for (let i = 0; i < n; i++) list.firstElementChild.remove(); };
-  // Before the screen is whole, only the last three show. The earlier ones come in from above as it's put together. `shows` goes from 0 to 1
-  let shows = 0; const first3 = () => Math.max(0, list.children.length - 3), top3 = () => list.children[first3()]?.offsetTop || 0, short = () => (list.lastElementChild ? list.lastElementChild.offsetTop + list.lastElementChild.offsetHeight : 0) - top3();
-  const arrange = () => { const up = top3() * (1 - shows), from = first3(); [...list.children].forEach((x, i) => { x.style.transform = up ? `translateY(${-up}px)` : ''; x.style.opacity = i < from && shows < 1 ? between(shows * 2 - (from - 1 - i) * .3) : ''; }); };
   const say = (who, words) => {
-    const was = top3() * (1 - shows), from = first3(); list.append(li(who, words)); const [n, high] = extra(), to = high + (top3() - high) * (1 - shows);
-    const end = () => { trim(); arrange(); }; if (calm() || to === was) return end();
-    Promise.all([...list.children].map((x, i) => x.animate([{ transform: `translateY(${-was}px)`, opacity: i < from ? shows : 1 }, { transform: `translateY(${-to}px)`, opacity: i < Math.max(n, first3()) && shows < 1 ? shows : 1 }], { duration: 320 * slow(), easing: 'cubic-bezier(.2,.8,.2,1)' }).finished)).then(end, end);
+    list.append(li(who, words)); const [n, to] = extra(); if (calm() || !to) return trim();
+    Promise.all([...list.children].map((x, i) => x.animate([{}, { transform: `translateY(${-to}px)`, opacity: i < n ? 0 : 1 }], { duration: 320 * slow(), easing: 'cubic-bezier(.2,.8,.2,1)' }).finished)).then(trim, trim);
   };
   let gone; const toast = (title, description) => { const t = el('div', 'demo-toast', TO({ title, description })); at('toast').replaceChildren(t); clearTimeout(gone); gone = setTimeout(() => { t.dataset.out = ''; setTimeout(() => t.remove(), 200 * slow()); }, 3000 * slow()); };
   const begin = () => { hold(-1); show(0); visit(0); resize(32); };
@@ -91,7 +89,8 @@ export function demo(run) {
 
   // ——— Pointers. Each one stays on what it's pointing at, wherever that has moved to ———
   const STOP = Symbol('stop'); let seen = false;
-  const off = () => !seen || document.hidden || calm();
+  // They stop while the screen is open, and go on from there when it's whole again
+  const off = () => !seen || document.hidden || calm() || p < 1;
   const rest = async ms => { await wait(ms * slow()); while (run.isConnected && off()) await wait(200); if (!run.isConnected) throw STOP; };
   let edge = { left: 0, top: 0, width: 1, height: 1 }; const people = [];
   const person = (tone, x, y) => {
@@ -151,75 +150,64 @@ export function demo(run) {
     catch (e) { if (e !== STOP) throw e; } finally { people.forEach(p => p.away()); }
   }
 
-  // ——— Taking it apart ———
-  // PAST is how far someone scrolls after the heading is gone, before the screen comes apart
-  const TIME = 2000, GAP = 24, PAST = 24, words = run.querySelector('.hero'), parts = [...app.querySelectorAll('.demo-part')], moving = [app, ...parts, ...app.querySelectorAll('.demo-card')]; let fit = 1, homes = [], p = 1, first = true, drawn = -1, frame = 0, last = 0, mid = 0, shift = 0;
+  // ——— Opening it up ———
+  // PAST is how far someone scrolls after the heading is gone, before the screen opens. PAD is the room inside an outline, BESIDE and BELOW are from one part to the next
+  const TIME = 1100, GAP = 24, PAST = 24, PAD = 12, BESIDE = 40, BELOW = 48, words = run.querySelector('.hero'), parts = [...app.querySelectorAll('.demo-part')], moving = [app, ...parts, ...app.querySelectorAll('.demo-card')]; let fit = 1, homes = [], p = 1, first = true, drawn = -1, frame = 0, last = 0, mid = 0, shift = 0;
   // Where everything goes when it's together. Read once, before anything is moved
   function measure() {
-    const small = innerWidth <= 760, narrow = small ? 1 : between(innerWidth / 1440, .7, 1), flat = calm(); edge = pin.getBoundingClientRect(); for (const n of moving) n.style.transform = '';
+    const small = innerWidth <= 760, flat = calm(); edge = pin.getBoundingClientRect(); for (const n of moving) n.style.transform = '';
     // Under the heading, as much of it as possible is in the window, but it never gets too small to read
     const high0 = app.offsetHeight, room = (edge.height - words.offsetHeight - 2 * GAP) / high0;
     fit = flat ? Math.min(1, edge.width / (app.offsetWidth + 32)) : Math.min(1, (edge.width - 32) / app.offsetWidth, (edge.height - 2 * GAP) / high0, small ? 1 : Math.max(.84, room));
     // It sticks in the middle of the window. `mid` is its middle and `view` is the window's, both counted from the top of the part that sticks
     shift = flat ? 0 : Math.max(0, (edge.height - high0 * fit) / 2 - GAP); mid = flat ? edge.height / 2 : GAP + high0 * fit / 2; pin.style.setProperty('--shift', `${shift}px`); const view = edge.height / 2 - shift;
     pin.style.setProperty('--tall', `${app.offsetHeight * fit}px`); markAt();
-    const start = flat ? new Map : (small ? column : grid)(view), cx = edge.width / 2;
-    const ends = apart(start, view);
-    homes = parts.map((n, i) => {
+    const ends = flat ? new Map : opened(small ? column() : grid(), view);
+    homes = parts.map(n => {
       const from = ends.get(n.dataset.part); if (!from) return null;
       let x = n.offsetWidth / 2, y = n.offsetHeight / 2; for (let m = n; m && m !== app; m = m.offsetParent) { x += m.offsetLeft; y += m.offsetTop; }
-      const to = { x: cx + (x - app.offsetWidth / 2) * fit, y: mid + (y - app.offsetHeight / 2) * fit, size: fit }, far = between(Math.hypot((from.x - cx) / cx, (from.y - view) / edge.height * 2));
-      // Going left it passes above, and going right it passes below
-      return { n, from, to, far, more: n === at('said') && !small ? n.offsetHeight - short() : 0, bend: between((to.x - from.x) / edge.width, -1, 1) * 72 };
-    }); drawn = -1;
-  }
-  // Where the parts stay: spread over the window, each a little out of line, so they don't look like another screen. Then any two that are too close push each other away
-  function apart(start, view) {
-    const cx = edge.width / 2, near = innerWidth <= 760 ? 16 : 32, list = parts.map(n => [n.dataset.part, n, start.get(n.dataset.part)]).filter(([name, n, a]) => a && name !== 'toast').map(([name, n, a], i) => {
-      const size = a.size * .82; return { name, size, w: n.offsetWidth * size / 2, h: (name === 'said' && innerWidth > 760 ? short() : n.offsetHeight) * size / 2, x: cx + (a.x - cx) * 1.3 + Math.sin(i * 2.4 + 1) * near, y: view + (a.y - view) * 1.12 + Math.cos(i * 1.7) * near };
+      return { n, from, to: { x: edge.width / 2 + (x - app.offsetWidth / 2) * fit, y: mid + (y - app.offsetHeight / 2) * fit, size: fit } };
     });
-    const inside = b => { b.x = between(b.x, near + b.w, Math.max(near + b.w, edge.width - near - b.w)); b.y = between(b.y, view - edge.height / 2 + near + b.h, view + edge.height / 2 - near - b.h); };
-    for (let turn = 0; turn < 400; turn++) { let moved = false;
-      list.forEach((a, i) => list.slice(i + 1).forEach(b => { const x = a.w + b.w + near - Math.abs(a.x - b.x), y = a.h + b.h + near * .75 - Math.abs(a.y - b.y); if (x <= .5 || y <= .5) return; moved = true; const [k, by] = x < y ? ['x', x] : ['y', y], way = a[k] < b[k] ? -1 : 1; a[k] += way * by / 2; b[k] -= way * by / 2; }));
-      list.forEach(inside); if (!moved) break; }
-    const ends = new Map(list.map(b => [b.name, b])); if (start.has('toast')) ends.set('toast', start.get('toast')); return ends;
+    // The outlines are drawn from left to right
+    homes.filter(h => h && NAMES[h.n.dataset.part]).sort((a, b) => a.from.x - b.from.x).forEach((h, i) => h.n.style.setProperty('--turn', i)); drawn = -1;
   }
-  // The parts on their own, in three columns that mirror the screen, so they cross on the way there. Gives the middle of each part, and its size
-  function grid(view) {
-    const g = 24, a = 200, b = shown(at('search')) ? 552 : 440, c = 272, wide = a + b + c + 2 * g, B = c + g, A = B + b + g, found = new Map(), half = (b - g) / 2;
-    // Puts a part at x and y. `w` is the width it should fill, `end` lines up its right side. Gives where it ends. A part that isn't shown takes no room
-    const put = (name, x, y, { w, end, h } = {}) => { const n = at(name); if (!n.offsetWidth) return y; const size = w ? w / n.offsetWidth : Math.min(1, 1 / fit), pw = n.offsetWidth * size, ph = (name === 'said' ? short() : n.offsetHeight) * size; if (end) x -= pw; if (h) y += (h - ph) / 2; found.set(name, { x: x + pw / 2, y: y + ph / 2, size }); return y + ph; };
-    const tall = (n, w) => at(n).offsetWidth ? at(n).offsetHeight * (w ? w / at(n).offsetWidth : 1) : 0;
-    put('theme', 0, 0, { h: 32 }); put('people', c, 0, { h: 32, end: true }); put('filter', B, 0, { h: 32 }); put('search', B + b - at('sort').offsetWidth - 8, 0, { h: 32, end: true }); put('sort', B + b, 0, { h: 32, end: true }); put('crumbs', A, 0, { h: 32 });
-    const y = 32 + g, low = Math.max(put('nav', A, y, { w: a }), put('table', B, y, { w: b }) + g + Math.max(32, tall('size', half)));
-    put('size', B, low - tall('size', half), { w: half }); put('share', B + b, low - 32, { h: 32, end: true }); put('view', shown(handle) ? B + half + g : B, low - 32, { h: 32 });
-    // The conversation is long, so it's last
-    const reply = put('write', 0, put('colours', 0, y, { w: c }) + g, { w: c }) + g; put('send', 0, reply, { h: 36 }); put('done', c, reply, { h: 36, end: true }); const end = put('said', 0, reply + 36 + g, { w: c });
-    const y2 = low + g; put('meta', B, y2, { w: half }); put('type', B + half + g, y2, { w: half }); const next = put('sent', A, y2, { w: a }) + g; put('me', A, next, { h: 32 }); put('status', A + a, next, { h: 32, end: true });
-    found.set('toast', { x: B + b / 2, y: low - 40, size: .9 });
-    return middle(found, wide, Math.max(next + 32, end, y2 + Math.max(tall('meta', half), tall('type', half))), view, 1.12);
+  // The same places as on the screen, with room for the outlines. Gives the middle and size of each part, then how wide and high it all is
+  function grid() {
+    const w = n => at(n).offsetWidth, h = n => at(n).offsetHeight, found = new Map(), a = w('nav'), d = w('write'), b = w('table') + 36, B = a + BESIDE, D = B + b + BESIDE, wide = D + d;
+    // `end` lines up its right side with x
+    const put = (name, x, y, size = 1, end) => { if (!w(name)) return 0; const pw = w(name) * size, ph = h(name) * size; found.set(name, { x: x + (end ? -pw : pw) / 2, y: y + ph / 2, size }); return pw; };
+    const row = 32, letters = shown(at('size')), left = letters ? b - BESIDE - w('size') : b;
+    put('crumbs', B, (row - h('crumbs')) / 2); let x = wide; for (const n of ['share', 'theme', 'people']) { const more = n === 'theme' ? 8 : 0; x -= more; x -= put(n, x, (row - h(n)) / 2, 1, true) + BESIDE + more; }
+    const y2 = row + BELOW, tools = shown(at('search')) ? (b - 2 * BESIDE) / (b - 36 - 16) : 1; x = B + put('filter', B, y2, tools) + BESIDE; put('search', x, y2, tools); put('sort', B + b, y2, tools, true);
+    // The coloured row in the table is wider than its words
+    const y3 = y2 + row * tools + BELOW + 4, grow = (b - 8) / w('table'); put('table', B + 4, y3, grow);
+    const y4 = y3 + h('table') * grow + BELOW, wash = Math.min(1.15, left / w('colours')); put('view', B + left, y4, 1, true); const y5 = y4 + row + 2 * PAD; put('colours', B, y5, wash);
+    const low = y5 + h('colours') * wash; put('size', B + b, low - h('size'), 1, true); put('type', B + b, y4, 1, true);
+    put('nav', 0, y2); put('me', 0, low - h('me')); put('sent', 0, low - h('me') - BELOW - h('sent'), a / w('sent'));
+    put('status', wide, y2, 1, true); const y6 = y2 + h('status') + 2 * PAD; put('meta', D, y6); put('send', wide - w('done') - BESIDE, low - h('send'), 1, true); put('done', wide, low - h('done'), 1, true);
+    const reply = low - h('done') - BELOW - h('write'); put('write', D, reply); const y7 = y6 + h('meta') + 20; put('said', D, y7, Math.min(1, (reply - y7 - 32) / h('said')));
+    return { found, wide, high: low };
   }
-  // All of them as large as the window allows, in the middle of it
-  const middle = (found, wide, high, view, most) => { const k = Math.min(most, (edge.width - 32) / wide, (edge.height - 2 * GAP) / high); for (const f of found.values()) { f.x = edge.width / 2 + (f.x - wide / 2) * k; f.y = view + (f.y - high / 2) * k; f.size *= k; } return found; };
-  // On a phone: one column, in another order than on the screen
-  function column(view) {
-    const g = 20, wide = edge.width - 32, found = new Map(); let y = 0;
-    const line = (...names) => { let high = 0; names.forEach((name, i) => { const n = at(name), size = names.length > 1 ? 1 : wide / n.offsetWidth, w = n.offsetWidth * size; high = Math.max(high, n.offsetHeight * size); found.set(name, { x: i ? wide - w / 2 : w / 2, y, size }); }); names.forEach(name => { found.get(name).y += high / 2; }); y += high + g; };
-    line('theme', 'crumbs'); line('write'); line('send', 'done'); line('colours'); line('said'); found.set('toast', { x: wide / 2, y: found.get('colours').y, size: .85 }); return middle(found, wide, y - g, view, 1);
+  // On a phone it's one column, in the same order as on the screen
+  function column() {
+    const wide = at('write').offsetWidth, found = new Map(); let y = 0;
+    const line = (gap, ...names) => { const high = Math.max(...names.map(n => at(n).offsetHeight)); names.forEach((name, i) => { const w = at(name).offsetWidth; found.set(name, { x: i ? wide - w / 2 : w / 2, y: y + high / 2, size: 1 }); }); y += high + gap; };
+    line(20, 'crumbs', 'theme'); line(20, 'colours'); line(28, 'said'); line(BELOW, 'write'); line(0, 'send', 'done'); return { found, wide, high: y };
+  }
+  // As large as the window allows, in the middle of it, with room for the outlines and names around it
+  function opened({ found, wide, high }, view) {
+    const k = Math.min(1.08, (edge.width - 32) / (wide + 2 * PAD), (edge.height - 2 * GAP) / (high + 28 + PAD));
+    for (const f of found.values()) { f.x = edge.width / 2 + (f.x - wide / 2) * k; f.y = view + (f.y - high / 2 + 8) * k; f.size *= k; } return found;
   }
   const ease = q => .5 - Math.cos(q * Math.PI) / 2;
   function place() {
-    // They move apart in one movement, and stay apart. The screen fades out under them
-    app.style.transform = `translate(-50%, calc(-50% + ${(mid - edge.height / 2).toFixed(1)}px)) scale(${fit})`; app.style.setProperty('--frame', between((p - .62) / .34).toFixed(3));
-    shows = calm() || innerWidth <= 760 ? 1 : ease(between((p - .5) / .5)); arrange();
-    // By then the heading is out of the window. On the way back up, it waits until they've left its place
+    // The screen fades out under the parts while they make room for the outlines. They stay there
+    app.style.transform = `translate(-50%, calc(-50% + ${(mid - edge.height / 2).toFixed(1)}px)) scale(${fit})`; app.style.setProperty('--frame', between((p - .4) / .56).toFixed(3));
     words.style.opacity = calm() ? '' : between((p - .6) / .4);
-    for (const h of homes) { if (!h) continue; const q = ease(between((p - (1 - h.far) * .08) / .92)), now = k => h.from[k] + (h.to[k] - h.from[k]) * q;
-      h.n.style.transform = q === 1 ? '' : `translate(${((now('x') - h.to.x) / fit).toFixed(1)}px, ${((now('y') + Math.sin(q * Math.PI) * h.bend + h.more / 2 * now('size') * (1 - q) - h.to.y) / fit).toFixed(1)}px) scale(${(now('size') / fit).toFixed(4)})`;
-      // The list is in the middle, so the others pass over it. It fades while they do, and its words don't mix with theirs
-      if (h.n.dataset.part === 'table') h.n.style.opacity = (1 - .88 * Math.sin(q * Math.PI)).toFixed(3); }
-    app.toggleAttribute('data-together', p >= 1);
-    if (other && p < 1) { other = false; themed(); } drawn = p;
+    const q = ease(p); for (const h of homes) { if (!h) continue; const now = k => h.from[k] + (h.to[k] - h.from[k]) * q;
+      h.n.style.transform = q === 1 ? '' : `translate(${((now('x') - h.to.x) / fit).toFixed(1)}px, ${((now('y') - h.to.y) / fit).toFixed(1)}px) scale(${(now('size') / fit).toFixed(4)})`; }
+    app.toggleAttribute('data-together', p >= 1); app.toggleAttribute('data-named', p < .55);
+    if (p < 1) { delete text.closest('.crumb-field').dataset.look; if (other) { other = false; themed(); } } drawn = p;
   }
   function draw(t) {
     // Scrolling only sets it off. It takes its own time from there, and comes together again on the way back up. If nobody saw it happen, it's already done

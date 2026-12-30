@@ -130,13 +130,24 @@ for (const [width, height] of [[1440, 900], [1280, 640], [1000, 800], [768, 1024
   await past(page); await apart(page);
   const found = await page.evaluate(() => {
     const all = [...document.querySelectorAll('.demo-part')].filter(n => n.offsetWidth && n.dataset.part !== 'toast');
-    // The conversation's box is taller than the comments that show, so those are measured
-    const box = n => { const l = n.dataset.part === 'said' && innerWidth > 760 ? [...n.querySelectorAll('li')].filter(x => getComputedStyle(x).opacity > 0).map(x => x.getBoundingClientRect()) : [n.getBoundingClientRect()]; return { left: l[0].left, right: l[0].right, top: l[0].top, bottom: l.at(-1).bottom }; };
+    // A component takes up its outline and the name on top of it
+    const box = n => { const r = (n.querySelector('.demo-name') || n).getBoundingClientRect(), b = (n.querySelector('.demo-name > .crumb-badge') || n).getBoundingClientRect(); return { left: Math.min(r.left, b.left), right: Math.max(r.right, b.right), top: Math.min(r.top, b.top), bottom: r.bottom }; };
     const list = all.map(n => ({ name: n.dataset.part, ...box(n) })), over = [];
     list.forEach((a, i) => list.slice(i + 1).forEach(b => { if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) over.push(`${a.name} and ${b.name}`); }));
     return { over, outside: list.filter(b => b.left < 0 || b.right > innerWidth || b.top < document.querySelector('.top').offsetHeight || b.bottom > innerHeight).map(b => b.name) };
   });
   expect(found).toEqual({ over: [], outside: [] });
+});
+
+test('each component has its name when the screen is open, and the pointers are gone', async ({ page }) => {
+  await open(page, '');
+  const names = page.locator('.demo-name > .crumb-badge'), kit = await page.locator('.home-tiles h3').allTextContents();
+  await expect(names.first()).toHaveCSS('opacity', '0');
+  await past(page); await apart(page);
+  for (const n of await names.all()) if (await n.isVisible()) { await expect(n).toHaveCSS('opacity', '1'); expect(kit.map(t => t.trim())).toContain((await n.textContent()).trim()); }
+  for (const n of await page.locator('.demo-pointer').all()) await expect(n).toHaveCSS('opacity', '0');
+  await page.evaluate(() => scrollTo(0, 0)); await settle(page);
+  await expect(names.first()).toHaveCSS('opacity', '0');
 });
 
 test('the parts move apart without stopping in between, and stay apart', async ({ page }) => {
@@ -153,8 +164,8 @@ test('the parts move apart without stopping in between, and stay apart', async (
     return { speeds: speeds.slice(0, -3), wider: wide(was) - first, back: far - wide(was) };
   });
   expect(wider).toBeGreaterThan(40); expect(back).toBeLessThan(5);
-  // Slower at both ends only: from a fifth to four fifths of the way, a part moves at least 90 px a second
-  expect(Math.min(...speeds.slice(Math.ceil(speeds.length * .2), Math.floor(speeds.length * .8)))).toBeGreaterThan(90);
+  // Slower at both ends only: from a fifth to four fifths of the way, it's never under a third of its fastest
+  expect(Math.max(...speeds)).toBeGreaterThan(60); expect(Math.min(...speeds.slice(Math.ceil(speeds.length * .2), Math.floor(speeds.length * .8)))).toBeGreaterThan(Math.max(...speeds) / 3);
 });
 
 for (const [theme, other] of [['light', 'dark'], ['dark', 'light']]) test(`the screen is ${theme} like the page, then ${other}, and like the page again when it comes apart`, async ({ page }) => {

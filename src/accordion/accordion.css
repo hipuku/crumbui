@@ -1,0 +1,30 @@
+/* Accordion. Rows that open to show more. Works in any framework, with no script: it's the browser's own <details>.
+   Needs tokens.css. Newer browsers slide it open. Older ones open it at once. */
+.crumb-accordion { interpolate-size:allow-keywords; display:grid; min-width:0; font:var(--crumb-text-body); color:var(--crumb-color-ink); text-align:start; }
+/* In a card, the rows' own space isn't added to the card's padding */
+.crumb-card-content:last-child > .crumb-accordion:last-child { margin-bottom:calc(-1 * var(--crumb-space-12)); } .crumb-card-content:first-child > .crumb-accordion:first-child { margin-top:calc(-1 * var(--crumb-space-12)); }
+/* The question starts at the edge. Its hover colour reaches 12 past it, on both sides */
+.crumb-accordion-row { position:relative; isolation:isolate; display:flex; align-items:center; gap:var(--crumb-space-16); box-sizing:border-box; min-height:var(--crumb-height-large); padding-block:var(--crumb-space-12); font:var(--crumb-text-strong); cursor:pointer; list-style:none; outline:none; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; } .crumb-accordion-row::-webkit-details-marker { display:none; }
+.crumb-accordion-row::before { content:""; position:absolute; z-index:-1; inset:0 calc(-1 * var(--crumb-space-12)); border-radius:var(--crumb-radius-control); background:transparent; transition:background-color var(--crumb-time-quick) linear; }
+.crumb-accordion-title { flex:1; min-width:0; margin:0; font:inherit; text-wrap:pretty; overflow-wrap:anywhere; }
+.crumb-accordion-row svg { flex:none; width:16px; height:16px; fill:none; stroke:var(--crumb-color-muted); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; transition:scale var(--crumb-time-move) var(--crumb-ease-out); } .crumb-accordion-row svg path { vector-effect:non-scaling-stroke; }
+.crumb-accordion-item[open] > .crumb-accordion-row svg { scale:1 -1; }
+@media (hover:hover) and (pointer:fine) { .crumb-accordion-row:hover::before { background:var(--crumb-color-row-hover); } }
+.crumb-accordion-row[data-look="hover"]::before { background:var(--crumb-color-row-hover); } .crumb-accordion-row:active::before, .crumb-accordion-row[data-look="press"]::before { background:var(--crumb-color-ghost-press); }
+.crumb-accordion-row:focus-visible::before, .crumb-accordion-row[data-look="focus"]::before { outline:2px solid var(--crumb-color-focus); outline-offset:-2px; }
+/* What's inside. It opens downwards from under its question, and the words fade in on the way */
+.crumb-accordion-inside { padding:var(--crumb-space-4) 0 var(--crumb-space-20); color:var(--crumb-color-muted); text-wrap:pretty; overflow-wrap:anywhere; }
+.crumb-accordion-item::details-content { block-size:0; overflow-y:clip; opacity:0; transition:block-size var(--crumb-time-move) var(--crumb-ease-out), opacity var(--crumb-time-swap) linear, content-visibility var(--crumb-time-move) allow-discrete; }
+.crumb-accordion-item[open]::details-content { block-size:auto; opacity:1; transition-duration:var(--crumb-time-settle), var(--crumb-time-move), var(--crumb-time-settle); }
+/* Firefox can't slide to the height of the words yet, so there a grid row grows instead */
+@supports not (interpolate-size:allow-keywords) {
+  .crumb-accordion-item::details-content { display:grid; grid-template-rows:0fr; block-size:auto; transition:grid-template-rows var(--crumb-time-move) var(--crumb-ease-out), opacity var(--crumb-time-swap) linear, content-visibility var(--crumb-time-move) allow-discrete; } .crumb-accordion-item[open]::details-content { grid-template-rows:1fr; }
+  .crumb-accordion-inside { min-height:0; overflow-y:clip; padding-block:0; transition:padding-block var(--crumb-time-move) var(--crumb-ease-out); } .crumb-accordion-item[open] > .crumb-accordion-inside { padding-block:var(--crumb-space-4) var(--crumb-space-20); transition-duration:var(--crumb-time-settle); }
+}
+/* Lines between, for long text */
+.crumb-accordion[data-dividers] > .crumb-accordion-item + .crumb-accordion-item { border-top:1px solid var(--crumb-color-line); }
+/* Can't be opened */
+.crumb-accordion-item[data-disabled] > .crumb-accordion-row { color:var(--crumb-color-disabled-text); cursor:default; pointer-events:none; } .crumb-accordion-item[data-disabled] svg { stroke:currentColor; }
+
+@media (prefers-reduced-motion:reduce) { .crumb-accordion-item::details-content, .crumb-accordion-item[open]::details-content { transition:opacity var(--crumb-time-swap) linear; } .crumb-accordion-row svg, .crumb-accordion-inside { transition:none; } }
+@media (prefers-contrast:more) { .crumb-accordion { --crumb-color-line:var(--crumb-color-line-field); } }

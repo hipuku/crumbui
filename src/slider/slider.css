@@ -1,0 +1,38 @@
+/* Slider. Works in any framework. Needs tokens.css, text-field.css and slider-html.js.
+   .crumb-field.crumb-slider. The script sets --at, the handle's place from 0 to 1. */
+.crumb-slider { --handle:var(--crumb-space-20); --grip:var(--crumb-color-blue); --passed:var(--crumb-color-blue); }
+.crumb-slider > .crumb-field-label { margin-bottom:0; } .crumb-slider-value { flex:none; white-space:nowrap; margin-inline-start:auto; font-weight:400; }
+/* The time is how long the handle takes to glide; the script reads it */
+.crumb-slider-box { --at:.5; container-type:inline-size; position:relative; height:var(--h); transition:none; transition-duration:var(--crumb-time-swap); }
+
+/* The browser's own slider, on top and see-through. It keeps the value, the focus, the keyboard and the dragging */
+.crumb-slider-input { position:absolute; inset:0; z-index:1; width:100%; height:100%; margin:0; opacity:0; appearance:none; cursor:pointer; touch-action:pan-y; -webkit-tap-highlight-color:transparent; }
+.crumb-slider-input::-webkit-slider-thumb { appearance:none; width:var(--handle); height:var(--h); }
+.crumb-slider-input::-moz-range-thumb { width:var(--handle); height:var(--h); border:0; }
+
+.crumb-slider-track { position:absolute; inset-inline:0; top:calc(50% - var(--crumb-space-4)); height:var(--crumb-space-8); border-radius:var(--crumb-radius-round); background:var(--fill); pointer-events:none; transition:background-color var(--crumb-time-quick) linear; }
+[dir="rtl"] .crumb-slider-track { scale:-1 1; }
+/* A dot for each step. The blue covers the passed ones */
+.crumb-slider-marks { position:absolute; inset:0 var(--crumb-space-8); display:flex; justify-content:space-between; align-items:center; } .crumb-slider-marks i { width:var(--crumb-space-4); height:var(--crumb-space-4); background:var(--crumb-color-line-field); border-radius:var(--crumb-radius-round); }
+/* The passed part ends under the middle of the handle */
+.crumb-slider-track::before { content:""; position:absolute; z-index:1; inset:0; border-radius:inherit; background:var(--passed); clip-path:inset(0 calc((100% - var(--handle)) * (1 - var(--at)) + var(--handle) / 2) 0 0 round var(--crumb-radius-round)); }
+/* The handle. 100cqw is the width of the track */
+.crumb-slider-handle { position:absolute; z-index:1; left:0; top:calc(50% - var(--handle) / 2); width:var(--handle); height:var(--handle); translate:calc(var(--at) * (100cqw - var(--handle))) 0; }
+.crumb-slider-handle::before { content:""; position:absolute; inset:0; border-radius:var(--crumb-radius-round); background:var(--grip); box-shadow:0 0 0 0 var(--crumb-color-ghost-hover); transition:box-shadow var(--crumb-time-swap) var(--crumb-ease-out); }
+.crumb-slider-handle::after { content:""; position:absolute; left:calc((var(--handle) - var(--crumb-space-8)) / 2); top:calc((var(--handle) - var(--crumb-space-8)) / 2); width:var(--crumb-space-8); height:var(--crumb-space-8); border-radius:var(--crumb-radius-round); background:var(--crumb-color-on-ink); transition:scale var(--crumb-time-move) var(--crumb-ease-settle); }
+
+/* Hover: a pale ring. Held: the dot grows */
+@media (hover:hover) and (pointer:fine) { .crumb-slider-input:hover:not(:disabled) ~ .crumb-slider-track .crumb-slider-handle::before { box-shadow:0 0 0 var(--crumb-space-4) var(--crumb-color-ghost-hover); } }
+.crumb-slider[data-look="hover"] .crumb-slider-handle::before, .crumb-slider-input:active:not(:disabled) ~ .crumb-slider-track .crumb-slider-handle::before, .crumb-slider[data-look="press"] .crumb-slider-handle::before { box-shadow:0 0 0 var(--crumb-space-4) var(--crumb-color-ghost-hover); }
+.crumb-slider-input:active:not(:disabled) ~ .crumb-slider-track .crumb-slider-handle::after, .crumb-slider[data-look="press"] .crumb-slider-handle::after { scale:1.5; }
+.crumb-slider-input:focus-visible ~ .crumb-slider-track .crumb-slider-handle::before, .crumb-slider[data-look="focus"] .crumb-slider-handle::before { outline:2px solid var(--crumb-color-focus); outline-offset:2px; }
+
+/* Disabled */
+.crumb-slider:has(.crumb-slider-input:disabled) { --fill:var(--crumb-color-disabled-bg); --passed:var(--crumb-color-disabled-bg); --grip:var(--crumb-color-disabled-text); color:var(--crumb-color-disabled-text); } .crumb-slider-input:disabled { cursor:default; } .crumb-slider:has(.crumb-slider-input:disabled) .crumb-field-note { color:inherit; }
+.crumb-slider:has(.crumb-slider-input:disabled) .crumb-slider-handle::after { background:var(--crumb-color-surface); }
+
+/* Reduced motion: no gliding and no growing */
+@media (prefers-reduced-motion:reduce) { .crumb-slider-box { transition-duration:0s; } .crumb-slider-handle::after, .crumb-slider-handle::before { transition:none; } }
+/* More contrast: adds an outline */
+@media (prefers-contrast:more) { .crumb-slider-track { box-shadow:inset 0 0 0 1px var(--crumb-color-line-field); } }
+@media (forced-colors:active) { .crumb-slider-track { forced-color-adjust:none; background:Canvas; box-shadow:0 0 0 1px CanvasText; --passed:Highlight; --grip:Highlight; } .crumb-slider-handle::after { background:HighlightText; } .crumb-slider-marks i { background:CanvasText; } }

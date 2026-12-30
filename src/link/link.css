@@ -1,0 +1,60 @@
+/* Link. Works on any <a>, in any framework. Needs tokens.css.
+   It matches the size of the text around it. */
+.crumb-link {
+  --line:1px; --line-strong:1.5px;
+  --start:0%; --end:100%; --draw:0%; --from:var(--end);        /* how much of the strong line shows, and which end it starts from */
+  position:relative; color:var(--crumb-color-blue); text-decoration:none; overflow-wrap:break-word; border-radius:var(--crumb-radius-label); -webkit-tap-highlight-color:transparent; transition:color var(--crumb-time-quick) linear;
+}
+.crumb-link[data-variant="standalone"] { font-weight:500; }
+.crumb-link[data-muted] { color:var(--crumb-color-muted); font-weight:inherit; }
+.crumb-link:focus-visible { outline:2px solid var(--crumb-color-focus); outline-offset:2px; }
+
+/* Words, line and arrow are always one colour. At rest the line is thin, and a thicker one draws over it */
+.crumb-link-label {
+  padding-bottom:1px;
+  background:linear-gradient(currentColor, currentColor) var(--from) 100% / var(--draw) var(--line-strong) no-repeat, linear-gradient(currentColor, currentColor) 0 calc(100% - .5px) / 100% var(--line) no-repeat;
+  transition:background-size var(--crumb-time-move) var(--crumb-ease-out);
+}
+
+/* The arrow is the same line, with the same square ends. ::before is the thin one, ::after the thick one.
+   Flat strokes are exactly as thick as the line. Slanted ones are a touch thicker, because a screen spreads them
+   over more pixels and they'd look paler. It holds on to the last word, so it never wraps alone */
+.crumb-link-arrow { position:relative; display:inline-block; width:.86em; height:.6em; margin-inline-start:.36em; vertical-align:.03em; }
+.crumb-link-arrow[data-to="out"] { width:.62em; height:.62em; vertical-align:.04em; }
+.crumb-link-arrow::before, .crumb-link-arrow::after {
+  --w:var(--line); --slant:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 20' preserveAspectRatio='xMaxYMid meet'%3E%3Cpath d='M1.7 2 9.7 10 1.7 18' fill='none' stroke='%23000' stroke-width='1.3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  content:""; position:absolute; inset:0; background:linear-gradient(currentColor, currentColor) no-repeat;
+  mask:linear-gradient(#000, #000) 0 50% / calc(100% - 2px) var(--w) no-repeat, var(--slant) 100% 50% / auto 100% no-repeat;
+}
+.crumb-link-arrow::after {
+  --w:var(--line-strong); --slant:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 20' preserveAspectRatio='xMaxYMid meet'%3E%3Cpath d='M1.7 2 9.7 10 1.7 18' fill='none' stroke='%23000' stroke-width='1.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  background:linear-gradient(currentColor, currentColor) var(--from) 0 / var(--draw) 100% no-repeat;
+  /* starts as the underline reaches the end */
+  transition:background-size var(--crumb-time-move) var(--crumb-ease-out) var(--crumb-time-swap);
+}
+.crumb-link-arrow[data-to="out"]::before, .crumb-link-arrow[data-to="out"]::after { --slant:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Cpath d='M.7 9.3 9.7 .3' fill='none' stroke='%23000' stroke-width='1.3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); mask:linear-gradient(#000, #000) 100% 0 / 74% var(--w) no-repeat, linear-gradient(#000, #000) 100% 0 / var(--w) 74% no-repeat, var(--slant) 0 0 / 100% 100% no-repeat; }
+.crumb-link-arrow[data-to="out"]::after { --slant:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Cpath d='M.7 9.3 9.7 .3' fill='none' stroke='%23000' stroke-width='1.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+
+/* Right to left: the line draws from the right, and the arrow points left */
+.crumb-link:dir(rtl) { --start:100%; --end:0%; }
+.crumb-link-arrow:dir(rtl) { scale:-1 1; } .crumb-link-arrow:dir(rtl)::after { background-position:calc(100% - var(--from)) 0; }
+
+/* An ordinary screen can't draw 1.5, so the strong line would look the same as the thin one */
+@media (max-resolution:1.4dppx) { .crumb-link { --line-strong:2px; } }
+
+/* Pointing at it. data-look holds a state still, for showing it */
+@media (hover:hover) and (pointer:fine) { .crumb-link:hover { --draw:100%; --from:var(--start); } .crumb-link[data-muted]:hover { color:var(--crumb-color-ink); } }
+.crumb-link[data-look="hover"] { --draw:100%; --from:var(--start); }
+.crumb-link[data-muted][data-look="hover"] { color:var(--crumb-color-ink); }
+.crumb-link[data-look="focus"] { outline:2px solid var(--crumb-color-focus); outline-offset:2px; }
+/* Pressed: the main text colour. The thicker line shows here too, because phones have no hover */
+.crumb-link:active, .crumb-link[data-look="press"], .crumb-link[data-muted]:active, .crumb-link[data-muted][data-look="press"] { --draw:100%; --from:var(--start); color:var(--crumb-color-ink); transition-duration:var(--crumb-time-press); }
+
+/* Read out, not shown */
+.crumb-link-note { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* Touch: at least 44 outside a sentence */
+@media (pointer:coarse) { .crumb-link[data-variant="standalone"]::after { content:""; position:absolute; inset:min(0px, calc((100% - var(--crumb-height-large)) / 2)) 0; } }
+/* Reduced motion: no drawing */
+@media (prefers-reduced-motion:reduce) { .crumb-link-label, .crumb-link-arrow, .crumb-link-arrow::before, .crumb-link-arrow::after { transition:none !important; } }
+@media (forced-colors:active) { .crumb-link { text-decoration:underline; } .crumb-link-arrow::before { background:LinkText; forced-color-adjust:none; } .crumb-link-arrow::after { display:none; } }

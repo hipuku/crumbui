@@ -1,0 +1,64 @@
+/* Crumb UI's tokens. The same names and values are on the Tokens page in Figma.
+   Every colour, space, corner, height and time in the kit comes from here. A few widths and one easing belong to a single component, so they're in its own file. */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  /* Code. Darker versions of the dark theme's colours, for contrast on a pale background */
+  --crumb-color-code-bg:var(--crumb-color-sunken); --crumb-color-code-text:#0B1624; --crumb-color-code-quiet:#55698A; --crumb-color-code-tag:#1F55DB; --crumb-color-code-name:#5A49C8; --crumb-color-code-quote:#0A6C80; --crumb-color-code-keyword:#7B2BE0; --crumb-color-code-value:#0B7350;
+  --crumb-color-bg:#F4F7FB; --crumb-color-surface:#FFFFFF; --crumb-color-sunken:#EDF2F8; --crumb-color-field:#E2E9F1; --crumb-color-line:#E2E9F1; --crumb-color-line-field:#8391A5; --crumb-color-floating:#FFFFFF; --crumb-color-hover:#EDF2F8;
+  --crumb-color-ink:#0B1624; --crumb-color-muted:#536275; --crumb-color-on-ink:#FFFFFF; --crumb-color-blue:#1D5FE0; --crumb-color-blue-tint:#EAF2FE;
+  --crumb-color-raised:#FFFFFF; --crumb-color-raised-hover:#F4F7FB; --crumb-color-raised-press:#E8EEF6;
+  --crumb-color-primary-hover:#1F2E42; --crumb-color-primary-press:#050C16;
+  --crumb-color-ghost-hover:rgb(15 33 61 / .06); --crumb-color-ghost-press:rgb(15 33 61 / .11);
+  --crumb-color-danger:#C42B2B; --crumb-color-danger-hover:#AE2222; --crumb-color-danger-press:#931919; --crumb-color-on-danger:#FFFFFF;
+  --crumb-color-disabled-bg:rgb(15 33 61 / .07); --crumb-color-disabled-text:#7A8BA0; --crumb-color-focus:var(--crumb-color-blue);
+  --crumb-color-scrim:rgb(15 33 61 / .32); /* Dims the page behind a dialog */
+  --crumb-color-info-bg:#DCE9FD; --crumb-color-info-text:#1A4CB0; --crumb-color-success-bg:#E2F4E9; --crumb-color-success-text:#14663A; --crumb-color-warning-bg:#FBEFD2; --crumb-color-warning-text:#704600; --crumb-color-error-bg:#FCE7E7; --crumb-color-error-text:#A81C1C;
+  --crumb-color-row-hover:rgb(15 33 61 / .04); --crumb-color-selected:rgb(30 64 120 / .09); --crumb-color-fill:rgb(30 64 120 / .09); /* A soft grey shape. See-through, so it shows on every background */ --crumb-shadow-thumb:0 1px 2px rgb(15 33 61 / .10);
+  --crumb-shadow-raised:0 0 0 1px rgb(15 33 61 / .05), 0 1px 2px rgb(15 33 61 / .08), 0 2px 4px -1px rgb(15 33 61 / .05);
+  --crumb-shadow-card:0 0 0 1px rgb(15 33 61 / .03), 0 1px 2px rgb(15 33 61 / .04), 0 8px 24px -6px rgb(15 33 61 / .07);
+  --crumb-shadow-floating:0 0 0 1px rgb(15 33 61 / .05), 0 4px 8px -2px rgb(15 33 61 / .06), 0 16px 40px -8px rgb(15 33 61 / .18);
+}
+[data-theme="dark"] {
+  /* Code */
+  --crumb-color-code-bg:var(--crumb-color-sunken); --crumb-color-code-text:#EDF3FF; --crumb-color-code-quiet:#8DA0C9; --crumb-color-code-tag:#7FB0FF; --crumb-color-code-name:#B3A9FF; --crumb-color-code-quote:#62D2E4; --crumb-color-code-keyword:#D29BFF; --crumb-color-code-value:#6FDDB2;
+  color-scheme: dark;
+  --crumb-color-focus:var(--crumb-color-blue);
+  --crumb-color-bg:#0A1018; --crumb-color-surface:#131B26; --crumb-color-sunken:#0C131C; --crumb-color-field:#080D14; --crumb-color-line:#2D3B4E; --crumb-color-line-field:#6B7C92; --crumb-color-floating:#1C2736; --crumb-color-hover:#2A384B;
+  --crumb-color-ink:#EDF2F8; --crumb-color-muted:#9DADC0; --crumb-color-on-ink:#0A1018; --crumb-color-blue:#82B2FF; --crumb-color-blue-tint:#182B4B;
+  --crumb-color-raised:#233042; --crumb-color-raised-hover:#2C3B50; --crumb-color-raised-press:#1C2838;
+  --crumb-color-primary-hover:#FFFFFF; --crumb-color-primary-press:#C9D4E1;
+  /* The see-through greys are all the same blue, only more or less of it: ghost, disabled, row, selected and fill */
+  --crumb-color-ghost-hover:rgb(160 195 245 / .09); --crumb-color-ghost-press:rgb(160 195 245 / .155);
+  --crumb-color-danger:#C93A40; --crumb-color-danger-hover:#D0454B; --crumb-color-danger-press:#AF2E34; --crumb-color-on-danger:#FFFFFF;
+  --crumb-color-disabled-bg:rgb(160 195 245 / .075); --crumb-color-disabled-text:#64768C; --crumb-color-scrim:rgb(3 6 11 / .6);
+  --crumb-color-info-bg:#1D3767; --crumb-color-info-text:#B0CEFF; --crumb-color-success-bg:#143A28; --crumb-color-success-text:#8BE0B2; --crumb-color-warning-bg:#40300D; --crumb-color-warning-text:#F3CE7A; --crumb-color-error-bg:#4A1C20; --crumb-color-error-text:#FFB3B3;
+  --crumb-color-row-hover:rgb(160 195 245 / .05); --crumb-color-selected:rgb(160 195 245 / .115); --crumb-color-fill:rgb(160 195 245 / .115); --crumb-shadow-thumb:0 1px 2px rgb(0 0 0 / .3);
+  --crumb-shadow-raised:0 0 0 1px rgb(255 255 255 / .07), 0 1px 2px rgb(0 0 0 / .35), 0 2px 4px -1px rgb(0 0 0 / .25);
+  --crumb-shadow-card:0 0 0 1px rgb(255 255 255 / .045), 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px -6px rgb(0 0 0 / .4);
+  --crumb-shadow-floating:0 0 0 1px rgb(255 255 255 / .1), 0 4px 8px -2px rgb(0 0 0 / .35), 0 16px 40px -8px rgb(0 0 0 / .6);
+}
+:root {
+  /* Type. Each one is weight, size / line height, font */
+  --crumb-font-sans:"Mona Sans", system-ui, sans-serif; --crumb-font-code:"Geist Mono", ui-monospace, Menlo, monospace;
+  --crumb-text-display:600 32px/40px var(--crumb-font-sans); --crumb-track-display:-.02em;
+  --crumb-text-title:600 22px/28px var(--crumb-font-sans); --crumb-track-title:-.015em;
+  --crumb-text-heading:600 17px/24px var(--crumb-font-sans); --crumb-track-heading:-.01em;
+  --crumb-text-lead:400 16px/24px var(--crumb-font-sans);
+  --crumb-text-strong:500 14px/20px var(--crumb-font-sans); --crumb-text-body:400 14px/20px var(--crumb-font-sans);
+  --crumb-text-small-strong:500 13px/20px var(--crumb-font-sans); --crumb-text-small:400 13px/20px var(--crumb-font-sans);
+  --crumb-text-label:500 12px/16px var(--crumb-font-sans); --crumb-text-caption:400 12px/18px var(--crumb-font-sans);
+  --crumb-text-code:500 13px/22px var(--crumb-font-code); --crumb-text-code-chip:400 12px/16px var(--crumb-font-code);
+  /* Space */
+  --crumb-space-2:2px; --crumb-space-4:4px; --crumb-space-8:8px; --crumb-space-12:12px; --crumb-space-16:16px; --crumb-space-20:20px; --crumb-space-24:24px; --crumb-space-32:32px; --crumb-space-48:48px;
+  /* Heights and corners */
+  --crumb-height-label:24px; --crumb-height-small:32px; --crumb-height-control:36px; --crumb-height-large:44px;
+  --crumb-radius-box:6px; --crumb-radius-label:8px; --crumb-radius-small:10px; --crumb-radius-control:12px; --crumb-radius-large:14px; --crumb-radius-menu:16px; --crumb-radius-card:20px; --crumb-radius-round:999px;
+  /* Movement. --crumb-slow is only for viewing: 1 is normal speed. */
+  --crumb-slow:1;
+  --crumb-time-press:calc(80ms * var(--crumb-slow)); --crumb-time-quick:calc(120ms * var(--crumb-slow)); --crumb-time-swap:calc(180ms * var(--crumb-slow));
+  --crumb-time-move:calc(240ms * var(--crumb-slow)); --crumb-time-settle:calc(320ms * var(--crumb-slow)); --crumb-time-turn:calc(800ms * var(--crumb-slow));
+  --crumb-ease-out:cubic-bezier(.2,.8,.2,1);
+  /* A small bounce: 1.5% past the end, then back. */
+  --crumb-ease-settle:linear(0, .24 8%, .62 20%, .88 32%, 1 44%, 1.015 56%, 1.008 72%, 1);
+  --crumb-press-scale:.97; --crumb-travel:6px;
+}

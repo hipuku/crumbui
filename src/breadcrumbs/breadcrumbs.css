@@ -1,0 +1,15 @@
+/* Breadcrumbs. Where this page is. Works in any framework. Needs tokens.css, and Menu when the middle ones are put away. */
+.crumb-breadcrumbs { container:crumb-breadcrumbs / inline-size; contain-intrinsic-inline-size:240px; width:100%; min-width:0; font:var(--crumb-text-small); color:var(--crumb-color-muted); text-align:start; }
+.crumb-breadcrumbs-list { display:flex; align-items:center; gap:var(--crumb-space-4); min-width:0; min-height:var(--crumb-height-label); margin:0; padding:0; list-style:none; }
+.crumb-breadcrumb { display:flex; align-items:center; gap:var(--crumb-space-4); min-width:0; flex:0 1 auto; }
+/* Long names are cut short. The ones in the middle go first */
+.crumb-breadcrumb-link, .crumb-breadcrumb-here { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .crumb-breadcrumb:has(> .crumb-breadcrumb-here) { flex-shrink:.5; } .crumb-breadcrumb-here { color:var(--crumb-color-ink); font-weight:500; }
+.crumb-breadcrumb-link { position:relative; color:inherit; text-decoration:none; border-radius:var(--crumb-space-4); outline:none; transition:color var(--crumb-time-quick) linear; } .crumb-breadcrumb-link:focus-visible, .crumb-breadcrumb-link[data-look="focus"] { outline:2px solid var(--crumb-color-focus); outline-offset:2px; }
+.crumb-breadcrumb-link[data-look="hover"] { color:var(--crumb-color-ink); } @media (hover:hover) and (pointer:fine) { .crumb-breadcrumb-link:hover { color:var(--crumb-color-ink); } }
+.crumb-breadcrumb > svg { flex:none; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; opacity:.7; } [dir="rtl"] .crumb-breadcrumb > svg { scale:-1 1; }
+.crumb-breadcrumb > .crumb-button[data-icon-only] { width:var(--crumb-height-label); height:var(--crumb-height-label); border-radius:var(--crumb-radius-label); color:inherit; }
+.crumb-breadcrumb-back, .crumb-breadcrumb[data-away] { display:none; }
+/* On a phone: only the page above this one, with an arrow back to it */
+@container crumb-breadcrumbs (max-width:340px) { .crumb-breadcrumb:not([data-parent]), .crumb-breadcrumb[data-parent] > svg:not(.crumb-breadcrumb-back) { display:none; } .crumb-breadcrumb[data-parent] { display:flex; } .crumb-breadcrumb[data-parent] > .crumb-breadcrumb-back { display:block; opacity:1; } .crumb-breadcrumb[data-parent] > .crumb-breadcrumb-link { color:var(--crumb-color-ink); font-weight:500; } }
+@media (pointer:coarse) { .crumb-breadcrumbs-list { min-height:var(--crumb-height-large); } .crumb-breadcrumb-link { line-height:var(--crumb-height-large); } }
+@media (prefers-contrast:more) { .crumb-breadcrumb > svg { opacity:1; } }

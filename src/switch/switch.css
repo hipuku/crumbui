@@ -1,0 +1,40 @@
+/* Switch. Works in any framework. Needs tokens.css, text-field.css and checkbox.css, which holds the row, the group and the sizes.
+   One: .crumb-field.crumb-checkbox.crumb-switch. Several: .crumb-checkbox.crumb-switch inside .crumb-field.crumb-checkbox-group. */
+
+/* The two edges of the circle. Each one moves on its own, so the circle stretches on the way and closes up when it arrives */
+@property --crumb-switch-start { syntax:"<length>"; inherits:false; initial-value:0px; }
+@property --crumb-switch-end { syntax:"<length>"; inherits:false; initial-value:0px; }
+
+.crumb-switch { --track:calc(var(--box) + var(--crumb-space-16)); }
+.crumb-switch[data-error] { --fill:var(--crumb-color-error-bg); }
+/* The words come first, and the switch sits at the end of the row */
+.crumb-switch .crumb-checkbox-words { flex:1; }
+.crumb-switch .crumb-checkbox-input { width:var(--track); inset-inline-end:var(--pad); }
+.crumb-switch .crumb-checkbox-row[data-hide-label] { width:var(--track); } .crumb-switch .crumb-checkbox-row[data-hide-label] .crumb-checkbox-input { inset-inline-end:0; }
+.crumb-switch .crumb-checkbox-box { width:var(--track); border-radius:var(--crumb-radius-round); }
+.crumb-switch > .crumb-field-note.crumb-field-note > span > span { padding:0 var(--pad) var(--crumb-space-8); }
+
+/* The blue only fades, because the circle does the moving */
+.crumb-switch .crumb-checkbox-input + .crumb-checkbox-box::before { scale:1; transition:opacity var(--crumb-time-swap) linear; transition-delay:0s; }
+
+/* The circle: a layer over the track, cut down to a circle at one end */
+.crumb-switch .crumb-checkbox-box::after {
+  --crumb-switch-start:0px; --crumb-switch-end:var(--crumb-space-16);
+  content:""; position:absolute; inset:var(--crumb-space-2); background:var(--crumb-color-muted);
+  clip-path:inset(0 var(--crumb-switch-end) 0 var(--crumb-switch-start) round var(--crumb-radius-round));
+  transition:--crumb-switch-start var(--crumb-time-swap) var(--crumb-ease-out), --crumb-switch-end var(--crumb-time-settle) var(--crumb-ease-out), background-color var(--crumb-time-quick) linear;
+}
+.crumb-switch .crumb-checkbox-input:checked + .crumb-checkbox-box::after {
+  --crumb-switch-start:var(--crumb-space-16); --crumb-switch-end:0px; background:var(--crumb-color-on-ink);
+  transition:--crumb-switch-start var(--crumb-time-settle) var(--crumb-ease-out), --crumb-switch-end var(--crumb-time-swap) var(--crumb-ease-out), background-color var(--crumb-time-quick) linear;
+}
+[dir="rtl"] .crumb-switch .crumb-checkbox-box::after { scale:-1 1; }
+/* Held down: it stretches towards the other end */
+.crumb-switch .crumb-checkbox-row:active .crumb-checkbox-input:not(:checked, :disabled) + .crumb-checkbox-box::after, .crumb-switch[data-look="press"] .crumb-checkbox-box::after { --crumb-switch-end:var(--crumb-space-12); }
+.crumb-switch .crumb-checkbox-row:active .crumb-checkbox-input:checked:not(:disabled) + .crumb-checkbox-box::after, .crumb-switch[data-look="press"] .crumb-checkbox-input:checked + .crumb-checkbox-box::after { --crumb-switch-start:var(--crumb-space-12); }
+
+.crumb-switch .crumb-checkbox-input:disabled + .crumb-checkbox-box::after { background:var(--crumb-color-disabled-text); }
+
+/* Reduced motion: the circle changes ends without moving */
+@media (prefers-reduced-motion:reduce) { .crumb-switch.crumb-switch .crumb-checkbox-input + .crumb-checkbox-box::after { transition:background-color var(--crumb-time-quick) linear; } }
+@media (forced-colors:active) { .crumb-switch .crumb-checkbox-box::after { forced-color-adjust:none; background:FieldText; } .crumb-switch .crumb-checkbox-input:checked + .crumb-checkbox-box::after { background:HighlightText; } .crumb-switch .crumb-checkbox-input:disabled + .crumb-checkbox-box::after { background:GrayText; } }

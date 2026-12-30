@@ -1,0 +1,45 @@
+{
+  "name": "crumbui",
+  "version": "0.1.0",
+  "description": "A React UI kit with 31 components. Plain CSS, in light and dark.",
+  "license": "MIT",
+  "author": "hipuku",
+  "homepage": "https://crumbui.dev",
+  "keywords": ["react", "components", "ui-kit", "design-system", "accessibility", "dark-mode"],
+  "type": "module",
+  "sideEffects": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./styles.css": "./dist/styles.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist"],
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run build:package && npm run build:site",
+    "build:package": "node scripts/build-package.mjs",
+    "build:site": "vite build",
+    "preview": "vite preview",
+    "typecheck": "node scripts/examples.mjs && tsc",
+    "test": "npm run typecheck && npm run build && npm run test:package && playwright test",
+    "test:package": "node --test tests/package.test.mjs",
+    "test:browsers": "playwright test",
+    "prepublishOnly": "npm test"
+  },
+  "peerDependencies": { "react": ">=19", "react-dom": ">=19" },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.13.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.8"
+  }
+}

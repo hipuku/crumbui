@@ -1,0 +1,301 @@
+/* Cards: 16 on every side, and 16 between the parts. Everything inside starts and ends on the same two lines.
+   Tables get 24, because their text has no box around it. */
+*{box-sizing:border-box}
+body{margin:0;background:var(--crumb-color-bg);color:var(--crumb-color-ink);font:var(--crumb-text-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol{margin:0;padding:0} ul,ol{list-style:none}
+a{color:inherit}
+.skip{position:absolute;inset-inline-start:16px;top:-99px}.skip:focus{top:16px;z-index:5;background:var(--crumb-color-surface);padding:var(--crumb-space-8) var(--crumb-space-12);border-radius:var(--crumb-radius-control)}
+/* The top bar is as wide as the page under it, and the name starts where the words in the side navigation do */
+:root{--bar:calc(var(--crumb-height-control) + 2 * var(--crumb-space-16));--under-bar:calc(var(--bar) + var(--crumb-space-24))}
+/* It stays on the screen. Anything that's scrolled to stops below it, also with Tab */
+html{scroll-padding-top:var(--under-bar)}
+.top{position:sticky;top:0;z-index:4;margin-bottom:var(--crumb-space-24);background:var(--crumb-color-bg);transition:box-shadow var(--crumb-time-swap) linear} .top[data-under]{box-shadow:var(--crumb-shadow-card)}
+.top-in{display:flex;align-items:center;gap:var(--crumb-space-4);max-width:1440px;height:var(--bar);margin:auto;padding:0 var(--crumb-space-24)}
+.top strong{font:var(--crumb-text-heading);letter-spacing:var(--crumb-track-heading);margin-inline-end:auto;padding-inline-start:var(--crumb-space-12)}
+/* Quiet, with the icons ending on the page's edge. The space around them is only for pressing */
+/* The word, and the cookie that takes its place on hover. The cookie starts where the word starts */
+.logo-word{position:relative;display:block;white-space:pre;cursor:default;user-select:none} .logo-word>span{display:inline-block;white-space:pre} .logo-art{position:absolute;left:0;top:calc(50% - 14px);overflow:visible;fill:currentColor;pointer-events:none} .logo-cookie{transform-origin:12px 12px} .logo-dot{transform-origin:0 0}
+.top .crumb-button{--fg:var(--crumb-color-muted)} .top :is(#slow,#calm)[aria-pressed="true"]{--bg:var(--crumb-color-selected);--bg-hover:var(--crumb-color-selected);--fg:var(--crumb-color-ink)} .top #find{margin-inline-end:var(--crumb-space-8)} .top #dark{margin-inline-end:calc((var(--crumb-space-16) - var(--crumb-height-control)) / 2)}
+.top #pages{display:none} .crumb-drawer.pages{width:320px} .pages .crumb-dialog-content .crumb-nav{max-width:none;width:calc(100% + 2 * var(--crumb-space-12));margin-inline:calc(-1 * var(--crumb-space-12))}
+.find-keys{font:var(--crumb-text-label);color:var(--crumb-color-muted);padding:0 var(--crumb-space-4)} .top .sun,[data-theme="dark"] .top .moon{display:none} [data-theme="dark"] .top .sun{display:inline}
+
+/* Search. A Dialog near the top of the window, so it keeps its place when the list gets shorter */
+.crumb-dialog.finder{width:calc(12 * var(--crumb-space-48));margin-top:min(18vh,calc(3 * var(--crumb-space-48)));max-height:none} .crumb-dialog.finder::backdrop{background:var(--crumb-color-scrim)}
+.finder-field{display:flex;align-items:center;gap:var(--crumb-space-12);padding:0 var(--crumb-space-20);border-bottom:1px solid var(--crumb-color-line)} .finder-field svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--crumb-color-muted);stroke-width:1.25;stroke-linecap:round}
+.finder-field input{flex:1;min-width:0;height:calc(var(--crumb-space-48) + var(--crumb-space-8));padding:0;border:0;background:none;color:var(--crumb-color-ink);font:var(--crumb-text-lead);outline:none} .finder-field input::placeholder{color:var(--crumb-color-muted);opacity:1}
+.finder-room{--h:var(--crumb-height-control);max-height:min(calc(8.5 * var(--h) + var(--crumb-space-8)),calc(100dvh - 12 * var(--crumb-space-24)));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--crumb-color-muted) 50%,transparent) transparent;transition:height var(--crumb-time-swap) var(--crumb-ease-out)}
+.finder-list{--r:var(--crumb-radius-control);position:relative;padding:var(--crumb-space-8);font:var(--crumb-text-body)} .finder-list .crumb-list-row{padding:0 var(--crumb-space-12)} .finder-list .crumb-list-mark{inset-inline:var(--crumb-space-8)}
+.finder-list i{margin-inline-start:var(--crumb-space-8);font-style:normal;color:var(--crumb-color-muted)} .finder-list small{font:var(--crumb-text-small);color:var(--crumb-color-muted)} /* Above each kind of thing it found. Names of props are in the code font */
+.finder-title{display:flex;align-items:end;justify-content:space-between;height:var(--crumb-height-control);padding:0 var(--crumb-space-12) var(--crumb-space-8);font:var(--crumb-text-label);color:var(--crumb-color-muted)} .finder-list code{font:var(--crumb-text-code-chip)} .finder-all{color:var(--crumb-color-muted)}
+/* What the search went to. The colour fades away */
+[data-found]{animation:found calc(8 * var(--crumb-time-move)) linear;border-radius:var(--crumb-radius-control)} @keyframes found{0%,60%{background-color:var(--crumb-color-selected)}}
+.finder-none{display:flex;align-items:center;height:var(--h);padding:0 var(--crumb-space-12);color:var(--crumb-color-muted);overflow-wrap:anywhere}
+@media (pointer:coarse){.finder-room{--h:var(--crumb-height-large)}} @media (max-width:760px){.crumb-dialog.finder{margin-top:var(--crumb-space-16)}} @media (prefers-reduced-motion:reduce){.finder-room{transition:none}}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr) 184px;gap:var(--crumb-space-32);padding:0 var(--crumb-space-24) 64px;max-width:1440px;margin:auto}
+/* Side navigation. Flat: a change of colour, no shadow. One highlight that moves between links. */
+.nav{width:100%;position:sticky;top:var(--under-bar);align-self:start;max-height:calc(100dvh - var(--under-bar));overflow:auto;padding:var(--crumb-space-8) 0 var(--crumb-space-24);scrollbar-width:none;--a:0px;--b:0px;mask:linear-gradient(transparent,#000 var(--a),#000 calc(100% - var(--b)),transparent)} .nav::-webkit-scrollbar{display:none} .nav[data-above]{--a:var(--crumb-space-32)} .nav[data-below]{--b:var(--crumb-space-32)}
+
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--crumb-space-16)} .controls>div{display:grid;gap:var(--crumb-space-8);min-width:0}
+
+/* Detail list: a name, and what it means. For reading, so it has hairlines and no hover */
+.card.details{margin:0;padding:var(--crumb-space-24)} .details>div{display:grid;grid-template-columns:160px minmax(0,1fr);gap:var(--crumb-space-8) var(--crumb-space-24);align-items:baseline} .details>div+div{border-top:1px solid var(--crumb-color-line);margin-top:var(--crumb-space-16);padding-top:var(--crumb-space-16)}
+.details dt{font:var(--crumb-text-strong)} .details dd{margin:0;display:grid;gap:var(--crumb-space-8);color:var(--crumb-color-muted)} .details dd p{color:var(--crumb-color-ink)} .details .row{gap:var(--crumb-space-4)}
+kbd{display:inline-flex;align-items:center;gap:var(--crumb-space-4);height:var(--crumb-height-label);padding:0 var(--crumb-space-8);border-radius:var(--crumb-radius-label);background:var(--crumb-color-sunken);font:var(--crumb-text-label);color:var(--crumb-color-ink)} kbd svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* Changing page */
+main[data-in]{animation:page-in var(--crumb-time-move) var(--crumb-ease-out)} @keyframes page-in{from{opacity:0;translate:0 var(--crumb-travel)}}
+.empty{min-height:60vh;display:grid;align-content:center;justify-items:center;gap:var(--crumb-space-16);text-align:center} [hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){@keyframes page-in{from{opacity:0}}}
+main{display:grid;gap:var(--crumb-space-48);min-width:0} main:focus{outline:none} /* It only gets the focus after choosing a page */
+main>section{display:grid;gap:var(--crumb-space-16)} h1{font:var(--crumb-text-display);letter-spacing:var(--crumb-track-display)}
+h2{font:var(--crumb-text-heading);letter-spacing:var(--crumb-track-heading)} h3{font:var(--crumb-text-small-strong)}
+.lead{font:var(--crumb-text-lead);color:var(--crumb-color-muted);margin-top:var(--crumb-space-8)} .sub{color:var(--crumb-color-muted);margin-top:var(--crumb-space-4)}
+.small{font:var(--crumb-text-small);color:var(--crumb-color-muted)}
+.row{display:flex;flex-wrap:wrap;gap:var(--crumb-space-12);align-items:center}
+.card{background:var(--crumb-color-surface);border-radius:var(--crumb-radius-card);padding:var(--crumb-space-16);min-width:0}
+.title{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:var(--crumb-space-16);margin-bottom:var(--crumb-space-8)} .title .lead{grid-column:1/-1} .copy-page{grid-area:1/2} .copy-page .crumb-button{white-space:nowrap}
+.play,.tight{display:grid;gap:var(--crumb-space-16)}
+.stage{min-height:216px;display:grid;place-items:center;border-radius:var(--crumb-radius-control);background:var(--crumb-color-sunken)}
+/* Code block */
+.code{position:relative;border-radius:var(--crumb-radius-control);background:var(--crumb-color-code-bg);min-width:0}
+.code pre{margin:0;direction:ltr;text-align:left;padding:var(--crumb-space-16) 60px var(--crumb-space-16) var(--crumb-space-16);font:var(--crumb-text-code);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--crumb-color-code-text);border-radius:var(--crumb-radius-control)} .code ::selection{background:color-mix(in srgb,var(--crumb-color-code-value) 30%,transparent)}
+.code .crumb-button-field{position:absolute;top:8px;right:8px} .code .crumb-button-message{inset-inline:auto 0}
+.t-tag{color:var(--crumb-color-code-tag)} .t-attr{color:var(--crumb-color-code-name)} .t-str{color:var(--crumb-color-code-quote)} .t-key{color:var(--crumb-color-code-keyword)} .t-val{color:var(--crumb-color-code-value)} .t-dim{color:var(--crumb-color-code-quiet)}
+/* Inline code */
+.chip{display:inline-flex;align-items:center;gap:var(--crumb-space-4);height:var(--crumb-height-label);padding:0 var(--crumb-space-8);border-radius:var(--crumb-radius-label);background:var(--crumb-color-sunken);color:var(--crumb-color-ink);font:var(--crumb-text-code-chip);white-space:nowrap}
+.chip[data-kind="name"]{font-weight:500;background:transparent;padding:0;font-size:13px}
+.chip[data-kind="default"]{background:var(--crumb-color-info-bg);color:var(--crumb-color-info-text)}
+.chip[data-kind="type"]{color:var(--crumb-color-muted)}
+/* Which one to use: the button in colour, everything around it as grey shapes */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--crumb-space-16)} .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--crumb-space-16)}
+.tile{background:var(--crumb-color-surface);border-radius:var(--crumb-radius-card);padding:var(--crumb-space-16);display:grid;gap:var(--crumb-space-16);grid-template-rows:auto 1fr;min-width:0}
+.tile .words{display:grid;gap:var(--crumb-space-4);align-content:start} .tile .words h3{display:flex;align-items:center;gap:var(--crumb-space-8);font:var(--crumb-text-strong)} .tile .words p{font:var(--crumb-text-small);color:var(--crumb-color-muted);text-wrap:pretty}
+.scene{height:184px;border-radius:var(--crumb-radius-control);background:var(--crumb-color-sunken);display:grid;place-items:center;padding:var(--crumb-space-16);position:relative}
+.mock{width:100%;max-width:288px;background:var(--crumb-color-surface);border-radius:var(--crumb-radius-menu);padding:var(--crumb-space-16);display:grid;gap:var(--crumb-space-16)} .mock .end{display:flex;justify-content:flex-end;gap:var(--crumb-space-8);align-items:center}
+.bar{height:8px;border-radius:4px;background:var(--crumb-color-line)} .blank{height:52px;border-radius:var(--crumb-radius-control);background:var(--crumb-color-field);padding:var(--crumb-space-12)} .blank.mid{background:var(--crumb-color-sunken)} .blank:not(.mid) .bar{background:color-mix(in srgb,var(--crumb-color-field),var(--crumb-color-ink) 10%)} .dot{width:28px;height:28px;border-radius:var(--crumb-radius-round);background:var(--crumb-color-line);flex:none}
+.dim{--fg:var(--crumb-color-muted);opacity:.75}
+.mark{width:20px;height:20px;border-radius:var(--crumb-radius-round);display:grid;place-items:center;flex:none} .mark svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mark.yes{background:var(--crumb-color-success-bg);color:var(--crumb-color-success-text)} .mark.no{background:var(--crumb-color-error-bg);color:var(--crumb-color-error-text)}
+.four .scene{height:128px;padding:var(--crumb-space-8)} /* Play is taller than its line, so it hangs over instead of pushing things apart */ .four .words h3{height:20px;justify-content:space-between}
+:is(.four,.behaviour) .scene{container-type:inline-size} :is(.four,.behaviour) .crumb-button-field[data-align] .crumb-button-message{--w:min(188px,100cqw);width:var(--w);margin-inline-start:calc(var(--w) / -2)}
+/* States held still, for looking at */
+.crumb-button[data-look="hover"]{background:var(--bg-hover)} .crumb-button[data-look="focus"]{outline:2px solid var(--crumb-color-focus);outline-offset:2px}
+.crumb-button[data-look="press"]{background:var(--bg-press);box-shadow:0 0 0 0 transparent;scale:var(--crumb-press-scale);transition-duration:var(--crumb-time-press)} @media (prefers-reduced-motion:reduce){.crumb-button[data-look="press"]{scale:1}}
+.todo{background:var(--crumb-color-line);color:var(--crumb-color-muted);border-radius:var(--crumb-radius-control);font:var(--crumb-text-caption);line-height:16px;padding:0 var(--crumb-space-12);height:var(--crumb-height-control);display:inline-flex;align-items:center}
+.toc{font:var(--crumb-text-small);color:var(--crumb-color-muted);position:sticky;top:var(--under-bar);align-self:start;display:grid;justify-items:start;gap:var(--crumb-space-12);padding:var(--crumb-space-8) 0 var(--crumb-space-24)} .toc h2{font:var(--crumb-text-label);letter-spacing:0;color:var(--crumb-color-ink)}
+.toc-links{position:relative;display:grid;width:100%;border-inline-start:1px solid var(--crumb-color-line)} .toc-links a{padding:var(--crumb-space-4) var(--crumb-space-16);text-decoration:none;border-radius:var(--crumb-radius-box);transition:color var(--crumb-time-quick) linear} .toc-links a:is(:hover,[aria-current]){color:var(--crumb-color-ink)} .toc-links a:focus-visible{outline:2px solid var(--crumb-color-focus);outline-offset:-2px}
+.toc-mark{position:absolute;inset-inline-start:-1px;top:0;width:var(--crumb-space-2);height:var(--h,0);border-radius:var(--crumb-radius-round);background:var(--crumb-color-ink);translate:0 var(--y,0);transition:translate var(--crumb-time-move) var(--crumb-ease-out),height var(--crumb-time-move) var(--crumb-ease-out)} .toc-mark[data-jump]{transition:none} @media (prefers-reduced-motion:reduce){.toc-mark{transition:none}} @media (forced-colors:active){.toc-mark{background:Highlight}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:where(a,pre):focus-visible{outline:2px solid var(--crumb-color-focus);outline-offset:2px;border-radius:4px}
+@media (max-width:1100px){.shell{grid-template-columns:200px minmax(0,1fr)}.toc{display:none}}
+@media (max-width:900px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:840px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.shell{grid-template-columns:minmax(0,1fr);padding:0 var(--crumb-space-16) var(--crumb-space-48)}.nav{display:none}.top-in{padding:0 var(--crumb-space-16)}.top{margin-bottom:var(--crumb-space-16)}:root{--bar:calc(var(--crumb-height-control) + 2 * var(--crumb-space-12));--under-bar:calc(var(--bar) + var(--crumb-space-16))}.top strong{padding:0} .top #pages{display:inline-grid;margin-inline-start:calc((var(--crumb-space-16) - var(--crumb-height-control)) / 2)} .crumb-toasts[data-position^="top"]{top:var(--bar);padding-top:var(--crumb-space-8)}.title{grid-template-columns:minmax(0,1fr)}.copy-page{grid-area:auto;justify-self:start;margin-top:var(--crumb-space-12)}.find-word,.find-keys{display:none}.top #find{width:var(--crumb-height-control);padding:0;margin:0}.two,.controls,.details>div{grid-template-columns:minmax(0,1fr)}}
+/* The search sits on the page background instead of a card */
+
+/* Text field's page: a field needs a card behind it */
+.paper{width:min(100%,344px);background:var(--crumb-color-surface);border-radius:var(--crumb-radius-card);padding:var(--crumb-space-24);display:grid;gap:var(--crumb-space-24)}
+.stage:has(.paper){padding:var(--crumb-space-24) var(--crumb-space-16);align-items:center} .stage.tall{min-height:264px} .paper .crumb-button-field{justify-self:end}
+.scene .mock:has(.crumb-field){max-width:304px} .tile .words h3:has(.crumb-button){justify-content:space-between;height:20px}
+/* Link's page */
+.sample{max-width:44ch;padding:var(--crumb-space-24);text-wrap:pretty} .state{text-align:center;padding:0 var(--crumb-space-8);font:var(--crumb-text-strong);font-weight:400} .foot{gap:var(--crumb-space-16)} .sample[data-quiet="on"]{color:var(--crumb-color-muted)}
+/* Spinner's page */
+.mid{display:grid;place-items:center;height:80px} .mid.low{height:24px} .blank.slim{height:var(--crumb-height-control);padding:0 var(--crumb-space-12)} .push{flex:1} .line{flex-wrap:nowrap} .dot.sm{width:16px;height:16px}
+.fill{height:8px;border-radius:4px;background:var(--crumb-color-line)} .fill div{width:62%;height:100%;border-radius:4px;background:var(--crumb-color-ink)}
+
+/* Grey bars that stand for a label start where the words in a field do */
+.mock > .in { padding-inline:var(--crumb-space-12); }
+
+/* Select's page: lists held open inside a small card */
+.scene.tall { height:264px; align-items:start; padding-top:var(--crumb-space-24); } .scene.tall.low { align-items:end; padding:var(--crumb-space-16) var(--crumb-space-16) var(--crumb-space-24); }
+.mock .crumb-list:not([popover]) { position:absolute; top:calc(100% + var(--crumb-space-4)); inset-inline:0; z-index:1; } .mock .crumb-list[data-up] { --from:1; top:auto; bottom:calc(100% + var(--crumb-space-4)); }
+.details .keys { gap:var(--crumb-space-4); }
+
+/* Checkbox's, Radio's and Switch's pages */
+.scene.tall-group { height:232px; } .scene.tall.roomy { height:280px; }
+.crumb-radio-group[data-row] { grid-template-columns:repeat(3,auto); column-gap:var(--crumb-space-24); } .crumb-radio-group[data-row] .crumb-checkbox-row { gap:var(--crumb-space-8); } .crumb-radio-group[data-row] > legend { grid-column:1/-1; }
+
+/* Slider's page: the square whose corners change */
+.corner { width:96px; height:96px; justify-self:center; background:var(--crumb-color-blue-tint); box-shadow:inset 0 0 0 2px var(--crumb-color-blue); }
+
+/* A picker takes the full row with five options, or with long ones when the window is narrow */
+.controls { grid-auto-flow:dense; } .controls > div:has(.crumb-segment:nth-child(5)) { grid-column:1 / -1; }
+@media (max-width:1100px) { .controls > div[data-long] { grid-column:1 / -1; } }
+@media (max-width:480px) { #add .crumb-segmented, .controls > [data-long] .crumb-segmented { --words:var(--crumb-text-label) !important; } #add .crumb-segment, .controls > [data-long] .crumb-segment { padding-inline:0; } }
+
+/* Segmented control's page: files as a list or a board, and a grey stand-in for Tabs */
+.paper.fit { width:fit-content; min-width:min(100%, 344px); max-width:100%; box-sizing:border-box; justify-items:center; } .paper.fit > [data-full-width] { width:100%; }
+/* Every file has a place in both views, worked out from its number. So it moves straight from one to the other, and can turn back halfway */
+.files { --gap:var(--crumb-space-8); --row:24px; position:relative; height:calc(6 * var(--row) + 5 * var(--gap)); }
+.files > div { --col:mod(var(--i), 3); --line:round(down, var(--i) / 3); position:absolute; box-sizing:border-box; display:flex; align-items:end; gap:var(--crumb-space-8); padding:var(--crumb-space-4); border-radius:var(--crumb-radius-label); background:var(--crumb-color-sunken); box-shadow:0 0 0 2px var(--crumb-color-surface);
+  left:0; top:calc(var(--i) * (var(--row) + var(--gap))); width:100%; height:var(--row); transition:left var(--crumb-time-settle) var(--crumb-ease-out), top var(--crumb-time-settle) var(--crumb-ease-out), width var(--crumb-time-settle) var(--crumb-ease-out), height var(--crumb-time-settle) var(--crumb-ease-out); }
+.files[data-view="board"] > div { --w:calc((100% - 2 * var(--gap)) / 3); --t:calc((100% - var(--gap)) / 2); left:calc(var(--col) * (var(--w) + var(--gap))); top:calc(var(--line) * (var(--t) + var(--gap))); width:var(--w); height:var(--t); }
+.files i { flex:none; width:16px; height:16px; border-radius:var(--crumb-space-4); background:var(--crumb-color-line-field); opacity:.55; } .files span { flex:0 1 96px; height:8px; margin-bottom:var(--crumb-space-4); border-radius:4px; background:var(--crumb-color-line-field); opacity:.35; }
+@media (prefers-reduced-motion:reduce) { .files > div { transition:none; } }
+
+/* Menu's page: a file with a button at the end, and menus held open */
+.file-row { display:flex; align-items:center; gap:var(--crumb-space-8); min-width:0; background:var(--crumb-color-surface); } .file-row > svg { flex:none; width:16px; height:16px; fill:none; stroke:var(--crumb-color-muted); stroke-width:1.5; stroke-linejoin:round; } .file-row > span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.paper.files-menu { gap:var(--crumb-space-4); align-content:start; min-height:204px; box-sizing:border-box; }
+/* The key that's pressed, above the menu */ .typed { display:grid; margin-bottom:var(--crumb-space-8); transition:opacity var(--crumb-time-quick) linear, scale var(--crumb-time-press) linear; } .typed kbd { min-width:var(--crumb-height-label); box-sizing:border-box; justify-content:center; background:var(--crumb-color-floating); } .typed[data-off] { opacity:0; } .behind > .typed { position:absolute; top:var(--crumb-space-16); inset-inline:0; justify-self:center; z-index:1; margin:0; } .typed[data-down] { scale:.92; }
+.scene.mid-tall { height:232px; } .scene.mid-tall.roomy { height:264px; } .scene.at-edge { align-items:end; padding-bottom:var(--crumb-space-8); } .held { display:grid; justify-items:center; gap:var(--crumb-space-4); }
+
+/* Popover's page */
+@media (pointer:coarse) { .scene.mid-tall { height:auto; min-height:232px; box-sizing:border-box; } .scene.mid-tall.roomy { height:auto; min-height:264px; } }
+.pop-row { display:flex; } .pop-row[data-align="center"] { justify-content:center; } .pop-row[data-align="end"] { justify-content:flex-end; } .file-row > strong { flex:1; font:var(--crumb-text-strong); } .paper.pop-files { min-height:0; }
+.scene:has(.held-start, .held-end, .crumb-popover) { grid-template-columns:minmax(0, 1fr); } .held-start, .held-end { width:min(100%, 288px); grid-template-columns:minmax(0, 1fr); justify-items:start; } .held-end { justify-items:end; }
+
+/* Tooltip's page */
+/* A row of ghost buttons, on a panel, because they have no background of their own */
+.tip-tools { position:relative; display:flex; gap:var(--crumb-space-4); padding:var(--crumb-space-4); border-radius:var(--crumb-radius-menu); background:var(--crumb-color-surface); }
+
+/* Dialog's and Drawer's pages: windows held open inside a small, dimmed page */
+.strong { font:var(--crumb-text-strong); }
+.scene.window { height:264px; padding:var(--crumb-space-16); grid-template-columns:minmax(0, 1fr); overflow:hidden; } .scene.window > .crumb-dialog { max-width:100%; margin:0; }
+.crumb-dialog:not(dialog) { position:relative; display:flex; flex-direction:column; }
+.behind { position:absolute; inset:0; display:grid; grid-template-columns:minmax(0, 1fr); place-items:center; padding:var(--crumb-space-16); border-radius:inherit; overflow:hidden; } .behind::before { content:""; position:absolute; inset:0; background:var(--crumb-color-scrim); transition:opacity var(--crumb-time-swap) linear; } .behind[data-shut]::before { opacity:0; } .behind > .crumb-dialog { max-width:100%; }
+.behind.screen { place-items:stretch; padding:var(--crumb-space-24); } /* The page is under the dimming, its button too */ .behind.screen { isolation:isolate; } .behind.screen .lines { position:relative; z-index:-1; display:grid; gap:var(--crumb-space-16); align-content:start; }
+.behind.screen > .crumb-drawer { position:absolute; inset-block:0; right:0; width:240px; height:auto; } .behind.screen > .crumb-drawer[data-side="left"] { right:auto; left:0; } .behind.screen > .crumb-drawer[data-side="bottom"] { inset:auto 0 0; width:auto; margin:var(--gap); height:200px; }
+.scene.window .crumb-drawer, .scene.window .behind > .crumb-dialog { --pad:var(--crumb-space-16); }
+
+/* Card's, Badge's and Divider's pages */
+.card-stage { width:min(100%, 320px); } .stage:has(.card-stage) { min-height:264px; padding:var(--crumb-space-24) var(--crumb-space-16); } .art { display:block; width:100%; background:var(--crumb-color-sunken); }
+.scene.one-col { grid-template-columns:minmax(0, 1fr); justify-items:center; } .scene.one-col > .crumb-card, .fill-w { width:100%; max-width:288px; } .scene.one-col .crumb-card .crumb-card { box-shadow:var(--crumb-shadow-raised); }
+.divided { justify-content:center; }
+.file-row > :is(.crumb-badge, .crumb-avatar) { flex:none; overflow:hidden; } .file-row > .crumb-avatars { flex:none; } .file-row { min-height:var(--crumb-height-label); }
+
+/* Table's and Accordion's pages */
+.table-stage { width:100%; padding:var(--crumb-space-24) var(--crumb-space-16); align-self:start; } .table-stage > .crumb-card { max-width:560px; margin:auto; } .stage:has(.table-stage) { min-height:0; grid-template-columns:minmax(0, 1fr); } .table-stage[data-growing] { overflow:clip; } .table-stage, .table-stage > .crumb-card { min-width:0; box-sizing:border-box; }
+.scene.tall-table { height:296px; } .mini-details { display:grid; grid-template-columns:88px 1fr; } .mini-details + .mini-details { border-top:1px solid var(--crumb-color-line); padding-top:var(--crumb-space-12); } .mock.wide-in { padding:var(--crumb-space-24); gap:var(--crumb-space-12); } .mini-details b { font:var(--crumb-text-strong); }
+.two-cards { display:grid; gap:var(--crumb-space-12); width:100%; max-width:288px; } .read-in + .read-in { margin-top:var(--crumb-space-16); } .read-in p + p { margin-top:var(--crumb-space-4); color:var(--crumb-color-muted); }
+
+/* Callout's and Toast's pages */
+.callout-stage { width:min(100%, 480px); } .stack { display:grid; gap:var(--crumb-space-8); align-content:start; } .stack > .slot { display:grid; } .stack > .slot:empty { display:none; } .scene.one-col > :is(.crumb-callout, .crumb-toast, .crumb-field, .crumb-dialog) { width:100%; max-width:288px; } .toast-tile { display:grid; gap:var(--crumb-space-8); width:100%; max-width:288px; } .scene:has(> .toast-tile) { padding-block:var(--crumb-space-12); }
+
+/* Progress's and Skeleton's pages */
+.scene.one-col > .crumb-progress { width:100%; max-width:288px; } .quiet-word { color:var(--crumb-color-muted); } .file-row > .quiet-word { flex:none; }
+.load-stage { width:min(100%, 344px); } .stage:has(.load-stage) { min-height:264px; } .load-list { display:grid; gap:var(--crumb-space-16); } .load-row { display:grid; grid-template-columns:var(--crumb-height-control) minmax(0, 1fr); align-items:center; gap:var(--crumb-space-12); font:var(--crumb-text-body); } .load-card { display:grid; gap:var(--crumb-space-4); font:var(--crumb-text-body); } .load-card > :first-child { margin-bottom:var(--crumb-space-8); }
+.load-end { display:flex; align-items:center; justify-content:space-between; min-height:var(--crumb-height-label); } .load-tag { --w:64px; --tall:var(--crumb-height-label); flex:none; border-radius:var(--crumb-radius-label); } .load-art { display:grid; place-items:center; height:120px; border-radius:var(--crumb-radius-control); background:var(--crumb-color-sunken); } .load-art svg { width:48px; fill:var(--crumb-color-line-field); }
+
+/* Tabs', Breadcrumbs' and Pagination's pages */
+.tabs-stage { width:min(100%, 440px); box-sizing:border-box; } .crumb-card.tabs-stage { padding-top:var(--crumb-space-12); } .stage:has(.tabs-stage, .trail-stage) { min-height:264px; } .tab-rows { display:grid; gap:var(--crumb-space-12); min-height:96px; align-content:start; } .tabs-stage .crumb-tab-panel { min-height:96px; } .fill-w > .crumb-card:has(> .crumb-tabs) { padding-top:var(--crumb-space-4); } .fill-w .tab-rows { min-height:0; }
+.trail-stage { width:min(100%, 480px); box-sizing:border-box; display:grid; gap:var(--crumb-space-8); } .trail-stage[data-narrow] { width:min(100%, 320px); } .trail-title { margin:0; font:var(--crumb-text-heading); } .trail-stage .lines { display:grid; gap:var(--crumb-space-12); margin-top:var(--crumb-space-12); } .fill-w .trail-title { margin-top:var(--crumb-space-4); }
+/* Tiles are narrower than a page, so these stop it changing to the phone version */
+.trail-keep .crumb-breadcrumbs { container-type:normal; } .scene:has(> .fill-w) { grid-template-columns:minmax(0, 1fr); justify-items:center; } .scene .crumb-breadcrumb > .crumb-menu { display:none; } .trail-open { position:relative; } .trail-open > .crumb-menu { position:absolute; } .back-only { width:100%; }
+.pages-stage { width:min(100%, 480px); box-sizing:border-box; padding:var(--crumb-space-24); border-radius:var(--crumb-radius-card); background:var(--crumb-color-surface); }
+/* In a picture, the places share the width, so a long row still fits. `--n` is how many there are, with the arrows */
+.scene:has(> .pages-tile) { container-type:inline-size; grid-template-columns:minmax(0, 1fr); justify-items:center; } .pages-tile { box-sizing:border-box; max-width:100%; padding:var(--crumb-space-16); border-radius:var(--crumb-radius-card); background:var(--crumb-color-surface); } .pages-tile .crumb-pages { container-type:normal; width:auto; --slot:min(var(--crumb-height-control), (100cqi - 2 * var(--crumb-space-16) - (var(--n) - 1) * var(--crumb-space-4)) / var(--n)); --slot-end:var(--slot); } .pages-tile[data-wide] { width:100%; }
+
+@media (max-width:760px) { .stage:has(.tabs-stage, .trail-stage, .pages-stage, .load-stage) { padding-inline:var(--crumb-space-16); } }
+/* Side navigation's page */
+.nav-stage { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:var(--crumb-space-32); width:min(100%, 560px); min-height:304px; box-sizing:border-box; padding:var(--crumb-space-16); border-radius:var(--crumb-radius-card); background:var(--crumb-color-surface); } .nav-stage .crumb-nav { --open:176px; } .stage:has(.nav-stage) { padding:var(--crumb-space-24) var(--crumb-space-16); } .nav-page { display:grid; gap:var(--crumb-space-16); align-content:start; padding-top:var(--crumb-space-4); } .nav-page .lines { display:grid; gap:var(--crumb-space-12); }
+.crumb-card.nav-tile { width:fit-content; padding:var(--crumb-space-8); } .nav-tile .crumb-nav { --open:176px; } .nav-tile .crumb-nav-group + .crumb-nav-group { margin-top:var(--crumb-space-16); } .behind.screen .crumb-nav { width:auto; } .scene.window .crumb-dialog-content:has(.crumb-nav) { margin-inline:calc(-1 * var(--crumb-space-12)); }
+@media (max-width:760px) { .nav-stage { gap:var(--crumb-space-16); } .nav-stage .crumb-nav { --open:136px; } }
+/* Rows are 44 high on phones, so the examples need more room */
+@media (pointer:coarse) { .scene { height:224px; } .scene.tall-group { height:280px; } }
+
+/* Props and states. Two groups under the example, a picture for each value of a prop, and a table of every state */
+/* Props, under the example. The row's hover shape lines up with the example's edges. The words and the tables start 12 inside it */
+.play > .crumb-accordion { margin-top:calc(-1 * var(--crumb-space-8)); } .play > .crumb-accordion .crumb-accordion-row { padding-inline:var(--crumb-space-12); } .play > .crumb-accordion .crumb-accordion-row::before { inset-inline:0; }
+.play > .crumb-accordion .crumb-accordion-item[open] > .crumb-accordion-inside { padding:var(--crumb-space-12) var(--crumb-space-12) 0; } .play > .crumb-accordion .crumb-accordion-inside { padding-inline:var(--crumb-space-12); container-type:inline-size; }
+/* Four columns: a name and its value, twice. Rows are the same height, so their lines meet */
+.prop-tables { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:var(--crumb-space-48); } .prop-tables > div { min-width:0; }
+.prop-table th[scope="row"] { box-sizing:border-box; width:var(--name, 112px); } .prop-table tbody th label { display:block; font:var(--crumb-text-code); cursor:pointer; } .prop-table .crumb-switch { display:grid; align-content:center; min-height:var(--crumb-height-small); }
+@media (pointer:coarse) { .prop-table .crumb-switch { min-height:var(--crumb-height-large); } }
+/* No room for four: one list, with one heading */
+@container (max-width:560px) { .prop-tables { grid-template-columns:minmax(0,1fr); gap:0; } .prop-table + .prop-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } }
+/* The box is as tall as its card, with the same space above and below. When the card grows, the box follows and the top stays where it is */
+.stage:has(> .paper.from-top) { min-height:0; } .stage > .paper.from-top { position:relative; margin-block:var(--crumb-space-16); align-content:start; }
+.paper[data-growing] { overflow:clip; } .paper > .leaving { position:absolute; inset:var(--crumb-space-24) var(--crumb-space-24) auto; opacity:0; pointer-events:none; }
+.stage > .fit { display:grid; justify-items:center; width:min(100% - 2 * var(--crumb-space-16), 320px); }
+/* The tables on each page. Name, words, then UI by itself. The name and the UI start at the same place in every one.
+   The first lines of a row sit level with each other, so words line up with a button's label */
+.card.roomy { padding:var(--crumb-space-24); container-type:inline-size; } .roomy > .crumb-table-box { margin-bottom:calc(-1 * var(--crumb-space-16)); }
+.guide { --row:var(--crumb-space-16); } .guide :is(th, td) { width:48%; } .guide tbody :is(th, td) { vertical-align:baseline; }
+.guide :is(th, td)[data-kind="name"] { width:18.5%; } .long-names .guide :is(th, td)[data-kind="name"] { box-sizing:border-box; min-width:136px; } .longest-names .guide :is(th, td)[data-kind="name"] { min-width:160px; } .guide [data-kind="words"] { width:33.5%; &:last-child { width:81.5%; } } .guide tbody [data-kind="words"] { text-wrap:pretty; }
+.guide tbody [data-kind="set"] { font:var(--crumb-text-small); color:var(--crumb-color-muted); } .guide code:not(.chip) { font:var(--crumb-text-code-chip); overflow-wrap:anywhere; }
+/* Props: the type, the default, then the words */
+.guide:has([data-kind="set"]) { & [data-kind="set"] { width:26%; & + [data-kind="set"] { width:16.5%; } } & [data-kind="words"]:last-child { width:39%; } } .guide [data-head="Type"] code { color:var(--crumb-color-ink); } .guide [data-head="Default"] code { white-space:nowrap; }
+/* A small card in a picture */
+.live { box-sizing:border-box; width:100%; max-width:304px; padding:var(--crumb-space-16); border-radius:var(--crumb-radius-menu); background:var(--crumb-color-surface); } .live .crumb-field:not(.crumb-checkbox) { width:100%; }
+/* Something that starts with an icon still lines up by its words */
+.guide :is(.crumb-button-label, .crumb-field-box, kbd):has(> svg:first-child)::before { content:"\200b"; width:0; margin-inline-end:calc(-1 * var(--between, var(--crumb-space-8))); } .guide kbd { --between:var(--crumb-space-4); }
+/* On phones each row stacks, in the same order. The default keeps its heading */
+@container (max-width:600px) {
+  .guide, .guide tbody { display:block; } .guide thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .guide tbody tr { display:grid; grid-template-columns:minmax(0, 1fr); gap:var(--crumb-space-8); padding-block:var(--crumb-space-16); } .guide tbody tr + tr { border-top:1px solid var(--crumb-color-line); } .guide tbody tr:first-child { padding-top:0; }
+  .guide.guide.guide tbody :is(th, td) { display:block; width:auto !important; padding:0; border:0; }
+  .guide tbody [data-head="Default"]::before { content:attr(data-head) " "; font:var(--crumb-text-label); }
+}
+
+/* Similar components and States: the same tile as Which one to use. States are lower, because each shows one line */
+.three { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--crumb-space-16); } .three .words h3 { min-height:var(--crumb-height-label); }
+.states .scene { height:128px; } .states .set { display:flex; justify-content:center; gap:var(--crumb-space-20); } .states .words h3 { justify-content:space-between; min-height:var(--crumb-height-label); } .states .chips { display:flex; gap:var(--crumb-space-4); }
+@media (max-width:1100px) { .states .set { gap:var(--crumb-space-12); } }
+@media (max-width:1267px) { .three { grid-template-columns:minmax(0, 1fr); } }   /* a name, its chip and This page need this much */
+@media (max-width:1000px) { .states { grid-template-columns:minmax(0, 1fr); } }
+@media (max-width:760px) { .states .set { gap:var(--crumb-space-8); } }
+/* The smallest phones: two and two. Failed leaves room for the message under each button */
+@media (max-width:380px) { .states .scene { height:auto; min-height:128px; } .states .set { display:grid; grid-template-columns:repeat(2, auto); } .states [data-row="failed"] .set { row-gap:calc(var(--crumb-space-16) + var(--crumb-space-20)); padding-bottom:calc(var(--crumb-space-8) + var(--crumb-space-20)); } }
+
+/* Usage: what to do, then what not to do, in every tile */
+.advice { display:grid; gap:var(--crumb-space-8); margin:var(--crumb-space-4) 0 0; padding:0; list-style:none; font:var(--crumb-text-small); color:var(--crumb-color-muted); text-wrap:pretty; } .advice li { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:var(--crumb-space-8); } .advice .chip { height:20px; padding:0 var(--crumb-space-4); }
+
+/* Pages with two components: the name of each, above its props */
+/* The name stays level with its field when there's a note underneath: 4 and a 20 line */
+.prop-table tr:is(:has(.prop-hint), [data-beside]) :is(th, td) { vertical-align:top; } .prop-table tr:is(:has(.prop-hint), [data-beside]) th label { display:flex; align-items:center; min-height:var(--crumb-height-small); } @media (pointer:coarse) { .prop-table tr:is(:has(.prop-hint), [data-beside]) th label { min-height:var(--crumb-height-large); } }
+.prop-hint { margin-top:var(--crumb-space-4); font:var(--crumb-text-small); color:var(--crumb-color-muted); }
+.prop-part { margin:var(--crumb-space-4) 0 var(--crumb-space-12); font:var(--crumb-text-strong); color:var(--crumb-color-ink); } @container (max-width:560px) { .prop-tables > div + div { margin-top:var(--crumb-space-24); } } .prop-part span { margin-inline-start:var(--crumb-space-4); font:var(--crumb-text-small); color:var(--crumb-color-muted); }
+section > h3.part { margin:var(--crumb-space-24) 0 var(--crumb-space-12); font:var(--crumb-text-strong); }
+/* Examples that are taller than a field keep room for their help and error, so nothing below them moves */
+/* States: a list that's open, and groups of rows */
+.states .scene.tall { height:264px; } .states.rows .scene { height:200px; } .states .mock { gap:0; }
+/* Usage with groups of rows: every picture on the page is as tall as the tallest */
+.usage-tall .scene { height:232px; } .scene.views-tile { height:auto; padding-block:var(--crumb-space-24); }
+/* Segmented control sets its own width, so its card fits it. Full width needs a card to fill */
+.stage > .paper.fit:has(.crumb-segmented:not([data-full-width])) { min-width:0; width:fit-content; }
+@media (pointer:coarse) { .states.rows .scene { height:232px; } .usage-tall .scene { height:280px; } }
+
+/* Nothing on the website has a shadow unless it can be pressed or it floats. A sheet holds a whole section, for reading. A Card opens a page */
+.sheet { container-type:inline-size; } .sheet > :is(.two, .four) { gap:var(--crumb-space-32); }
+/* Four buttons side by side need this much room. With less, the gap gets smaller, then the pictures stack */
+@container (max-width:727px) { .sheet .states .set { gap:var(--crumb-space-12); } }
+@container (max-width:679px) { .sheet > :is(.states, .behaviour) { grid-template-columns:minmax(0, 1fr); } .sheet > .four { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@container (max-width:479px) { .sheet .states .set { gap:var(--crumb-space-8); } }
+ .sheet .tile, .choice { grid-template-columns:minmax(0, 1fr); } .sheet .tile { padding:0; border-radius:0; background:none; }
+.choice { display:grid; gap:var(--crumb-space-16); grid-template-rows:auto 1fr; padding:var(--crumb-space-16); } .choice .words { display:grid; gap:var(--crumb-space-4); align-content:start; } .choice .words h3 { display:flex; align-items:center; min-height:var(--crumb-space-24); gap:var(--crumb-space-8); font:var(--crumb-text-strong); } .choice .words p { font:var(--crumb-text-small); color:var(--crumb-color-muted); text-wrap:pretty; }
+.choice.here { border-radius:var(--crumb-radius-card); background:var(--crumb-color-surface); }
+.choice .crumb-badge { margin-inline-start:auto; }
+
+/* Dots behind a picture mean it's only to look at. The example at the top has none, because it's the only one that can be used */
+.dotted .scene { background-image:radial-gradient(circle, color-mix(in srgb, var(--crumb-color-line-field) 40%, transparent) 1px, transparent 1.5px); background-size:var(--crumb-space-16) var(--crumb-space-16); background-position:center; }
+.dotted .scene :is(.state, .set:has(.crumb-link, [data-variant="ghost"])) { background:var(--crumb-color-sunken); outline:var(--crumb-space-8) solid var(--crumb-color-sunken); border-radius:var(--crumb-radius-small); } .dotted .scene .crumb-button-message[data-show] { background:var(--crumb-color-sunken); } .dotted .scene .state { padding:0; max-width:24ch; }   /* no dots behind words */
+/* A field with a button beside it, in a picture */
+.live.beside { display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:start; gap:var(--crumb-space-12); } .live.beside:has(.crumb-field-label:not([data-hidden])) .crumb-button-field { margin-top:calc(var(--crumb-space-20) + var(--crumb-space-8)); }
+/* Behaviour: pictures side by side are as tall as each other, and so are the words under them. Two pictures hold a longer list */
+.behaviour > .tile { grid-row:span 2; grid-template-rows:subgrid; row-gap:var(--crumb-space-16); } .behaviour p .chip { height:20px; padding:0 var(--crumb-space-4); }
+.behaviour .scene.views-tile { min-height:184px; }
+.scene.long { height:376px; align-items:start; padding-top:var(--crumb-space-24); } .mock .crumb-list.long { max-height:calc(8.5 * var(--h) + var(--crumb-space-4)); }
+@media (pointer:coarse) { .scene.long { height:488px; } }
+
+/* Windows and layers: pictures of a small page with something open over it */
+:is(.prop-tables, .prop-whole) + :is(.prop-tables, .prop-whole) { margin-top:var(--crumb-space-24); }
+/* Tabs with href, in a small browser: its Back button, and the address of the page */
+.fill-w > .crumb-card.browser { gap:0; padding-top:var(--crumb-space-12); } .browser-bar { display:flex; align-items:center; gap:var(--crumb-space-4); margin-bottom:var(--crumb-space-8); margin-inline-start:calc(-1 * var(--crumb-space-8)); } .browser-address { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; box-sizing:border-box; height:var(--crumb-height-small); padding:6px var(--crumb-space-12); border-radius:var(--crumb-radius-small); background:var(--crumb-color-sunken); font:var(--crumb-text-small); color:var(--crumb-color-muted); } .browser-address b { font-weight:500; color:var(--crumb-color-ink); } .browser-page { padding-top:var(--crumb-space-16); }
+.fill-w > .typed { justify-items:center; } .keyed { display:grid; justify-items:center; width:100%; } .keyed > .mock { box-sizing:border-box; }
+.scene .crumb-dialog { --pad:var(--crumb-space-16); } .choice .scene > .crumb-dialog, .usage-tall .scene > .crumb-dialog { max-width:100%; margin:0; } .choice .scene:has(> .crumb-dialog) { padding-inline:var(--crumb-space-8); }
+.usage-tall .scene, .states.windows .scene, .choice .scene { grid-template-columns:minmax(0, 1fr); justify-items:center; overflow:hidden; } .states.windows .scene { height:264px; }
+.scene .crumb-dialog { max-height:100%; } .behind.screen > .crumb-dialog:not(.crumb-drawer) { position:absolute; inset:0; margin:auto; height:fit-content; max-width:calc(100% - 2 * var(--crumb-space-16)); max-height:calc(100% - 2 * var(--crumb-space-16)); }
+.behind.screen .lines > .page-top { display:flex; align-items:center; justify-content:space-between; gap:var(--crumb-space-16); }
+.behind.screen > .crumb-drawer { max-width:75%; } .behind.screen > .crumb-drawer[data-side="bottom"] { max-width:none; } .behind[data-shut] > .crumb-drawer { visibility:hidden; }
+.mock.say { gap:var(--crumb-space-12); justify-items:start; }
+.behind.screen > .toast-tile { position:absolute; inset:auto var(--crumb-space-16) var(--crumb-space-16); width:auto; max-width:none; justify-items:center; } .behind.screen > .toast-tile.at-top { inset:var(--crumb-space-16) var(--crumb-space-16) auto; }
+.behind.screen:has(> .at-top) .lines { padding-top:var(--crumb-space-48); }
+
+/* Content and Navigation: the example sits on a white card, and so do the pictures of things that have no background */
+.center { justify-content:center; justify-items:center; } .who { justify-content:center; gap:var(--crumb-space-12); min-height:var(--crumb-height-large); min-width:0; } .who > span:last-child { overflow-wrap:anywhere; min-width:0; } .who > .crumb-avatar { flex:none; }
+.stage > .paper.fit { justify-content:center; }
+/* The example at the top of Dialog, Drawer, Menu, Popover, Tooltip and Toast. A small screen, as wide as the box */
+.small-screen { display:block; width:100%; border:0; border-radius:inherit; } .stage:has(> .small-screen) { min-height:0; grid-template-columns:minmax(0, 1fr); }
+/* The Callout that says some props aren't in the example. The picker for which item sits beside its name */
+.prop-count { margin-bottom:var(--crumb-space-24); }
+.prop-part.prop-which { display:flex; align-items:center; gap:var(--crumb-space-12); min-height:var(--crumb-height-small); margin-top:0; } .prop-which .crumb-field { width:128px; } @container (min-width:561px) { .prop-tables:has(.prop-which) > div > .prop-part:first-child { display:flex; align-items:center; gap:var(--crumb-space-12); min-height:var(--crumb-height-small); margin-top:0; } }

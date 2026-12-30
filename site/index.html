@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Button, Crumb UI</title>
+<meta name="description" content="31 components for React and plain HTML, with their code, props, states and behaviour.">
+<script>
+  // The theme that was chosen last time, or the computer's own. It runs first, so the page never flashes
+  { let t; try { t = localStorage.getItem('theme'); } catch {} document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..500&family=Mona+Sans:wght@400..600&display=swap">
+<link rel="stylesheet" href="./kit.css">
+<link rel="stylesheet" href="./site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><div class="top-in">
+  <button type="button" class="crumb-button" data-variant="ghost" data-icon-only id="pages" aria-label="Components"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 4.500h11M2.500 8h11M2.500 11.500h11"/></svg></span></button>
+  <strong id="logo">Crumb UI</strong>
+  <button type="button" class="crumb-button" data-variant="ghost" id="find"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="find-word">Search</span><span class="find-keys" aria-hidden="true">Mod+K</span></span></button>
+  <button type="button" class="crumb-button" data-variant="ghost" data-icon-only id="slow" aria-pressed="false" aria-label="Slow motion"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.400 12.750a6 6 0 1 1 9.200 0"/><path d="M8 9 4.750 7"/></svg></span></button>
+  <div class="crumb-tooltip" popover="manual" data-side="bottom"><span class="crumb-tooltip-text">Slow motion</span></div>
+  <button type="button" class="crumb-button" data-variant="ghost" data-icon-only id="calm" aria-pressed="false" aria-label="Reduced motion"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.750"/><path d="M6.500 6v4M9.500 6v4"/></svg></span></button>
+  <div class="crumb-tooltip" popover="manual" data-side="bottom"><span class="crumb-tooltip-text">Reduced motion</span></div>
+  <button type="button" class="crumb-button" data-variant="ghost" data-icon-only id="dark" aria-pressed="false" aria-label="Dark mode"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="moon" d="M13.250 9.500A5.750 5.750 0 0 1 6.500 2.750a5.750 5.750 0 1 0 6.750 6.750z"/><g class="sun"><circle cx="8" cy="8" r="2.750"/><path d="M8 1.500V3M8 13v1.500M1.500 8H3M13 8h1.500M3.400 3.400l1.050 1.050M11.550 11.550l1.050 1.050M12.600 3.400l-1.050 1.050M4.450 11.550 3.400 12.600"/></g></svg></span></button>
+  <div class="crumb-tooltip" popover="manual" data-side="bottom" data-align="end"><span class="crumb-tooltip-text">Dark mode</span></div>
+</div></header>
+<div class="shell">
+  <nav class="crumb-nav nav" aria-label="Components" id="nav"></nav>
+  <main id="main" tabindex="-1"></main>
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+</div>
+<p class="vh" id="say" role="status"></p>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+/* Spinner. Works anywhere, in any framework. Needs tokens.css.
+   It matches the colour and size of the text around it. */
+.crumb-spinner {
+  --size:var(--crumb-space-16); --stroke:1.75;
+  display:inline-flex; align-items:center; gap:var(--crumb-space-8); vertical-align:middle;
+  /* Hidden for the first third of a second */
+  animation:crumb-spinner-in var(--crumb-time-swap) linear calc(var(--crumb-time-swap) * 2) backwards;
+}
+/* In a line, it's 16 with the words beside it. Large is for an empty space: 24, with the words underneath. 1.35 comes out 2 thick */
+.crumb-spinner[data-size="large"] { --size:var(--crumb-space-24); --stroke:1.35; flex-direction:column; gap:var(--crumb-space-12); text-align:center; }
+/* A tick fills more than a ring does, so the large one is drawn a little smaller */
+.crumb-spinner[data-size="large"] .crumb-spinner-tick { transform:scale(.8); transform-origin:8px 8px; stroke-width:1.7; }
+.crumb-spinner svg { width:var(--size); height:var(--size); flex:none; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; }
+.crumb-spinner-ring, .crumb-spinner-close, .crumb-spinner-tick { stroke-width:var(--stroke); }
+@keyframes crumb-spinner-in { from { opacity:0; } }
+
+/* Working: the line draws around the circle, then clears from its start */
+.crumb-spinner-ring, .crumb-spinner-close { transform:rotate(-90deg); transform-origin:8px 8px; }
+.crumb-spinner-ring {
+  stroke-dasharray:72 128;
+  animation:crumb-spinner-turn calc(var(--crumb-time-turn) * 4) linear infinite, crumb-spinner-draw calc(var(--crumb-time-turn) * 2) ease-in-out infinite;
+}
+@keyframes crumb-spinner-turn { to { transform:rotate(270deg); } }
+@keyframes crumb-spinner-draw { 0% { stroke-dasharray:2 198; stroke-dashoffset:0; } 50% { stroke-dasharray:100 100; stroke-dashoffset:0; } 100% { stroke-dasharray:2 198; stroke-dashoffset:-98; } }
+
+/* Done: the ring holds where it is while a second line closes it, so it never jumps. Then both fade and the tick draws */
+.crumb-spinner-close { stroke-dasharray:0 200; opacity:0; animation:crumb-spinner-turn calc(var(--crumb-time-turn) * 4) linear infinite; }
+.crumb-spinner[data-state="done"] .crumb-spinner-ring { animation-play-state:running, paused; opacity:0; transition:opacity var(--crumb-time-quick) linear var(--crumb-time-swap); }
+.crumb-spinner[data-state="done"] .crumb-spinner-close { animation:crumb-spinner-turn calc(var(--crumb-time-turn) * 4) linear infinite, crumb-spinner-close var(--crumb-time-settle) var(--crumb-ease-out) forwards; }
+@keyframes crumb-spinner-close { 0% { stroke-dasharray:0 200; opacity:1; } 60% { stroke-dasharray:100 100; opacity:1; } 100% { stroke-dasharray:100 100; opacity:0; } }
+.crumb-spinner-tick { stroke-dasharray:100 100; stroke-dashoffset:100; opacity:0; }
+.crumb-spinner[data-state="done"] .crumb-spinner-tick { opacity:1; stroke-dashoffset:0; transition:stroke-dashoffset var(--crumb-time-move) var(--crumb-ease-out) var(--crumb-time-swap), opacity 1ms linear var(--crumb-time-swap); }
+
+/* The label. data-hide-label hides it visually */
+.crumb-spinner[data-hide-label] .crumb-spinner-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* Reduced motion: fades in and out instead of turning. data-look shows that version */
+@media (prefers-reduced-motion:reduce) {
+  .crumb-spinner svg { animation:crumb-spinner-fade calc(var(--crumb-time-turn) * 2) ease-in-out infinite; }
+  .crumb-spinner-ring, .crumb-spinner-close, .crumb-spinner[data-state="done"] :is(.crumb-spinner-ring, .crumb-spinner-close) { animation:none; }
+  .crumb-spinner[data-state="done"] svg { animation:none; }
+  .crumb-spinner[data-state="done"] .crumb-spinner-tick { transition:none; }
+}
+.crumb-spinner[data-look="calm"] svg { animation:crumb-spinner-fade calc(var(--crumb-time-turn) * 2) ease-in-out infinite; }
+.crumb-spinner[data-look="calm"] .crumb-spinner-ring { animation:none; }
+@keyframes crumb-spinner-fade { 50% { opacity:.35; } }

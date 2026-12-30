@@ -1,0 +1,13 @@
+/* Skeleton. Grey shapes where the content will be. Works in any framework, with no script. Needs tokens.css */
+.crumb-skeleton { display:block; box-sizing:border-box; width:var(--w, 100%); max-width:100%; border-radius:var(--crumb-radius-small); }
+/* It's as high as the line of words that will replace it, so nothing moves */
+.crumb-skeleton[data-shape="text"] { position:relative; height:1lh; } .crumb-skeleton[data-shape="text"]::before { content:""; position:absolute; inset:calc((1lh - .7em) / 2) 0; border-radius:var(--crumb-space-4); background:var(--crumb-color-fill); }
+.crumb-skeleton[data-shape="circle"] { flex:none; width:var(--w, var(--crumb-height-control)); aspect-ratio:1; border-radius:var(--crumb-radius-round); background:var(--crumb-color-fill); }
+.crumb-skeleton[data-shape="rectangle"] { height:var(--tall, 100%); border-radius:var(--crumb-radius-control); background:var(--crumb-color-fill); }
+/* Hidden for the first third of a second, then all of them fade together */
+.crumb-skeleton-shapes { animation:crumb-skeleton-in var(--crumb-time-swap) linear calc(var(--crumb-time-swap) * 2) backwards, crumb-skeleton-fade calc(var(--crumb-time-turn) * 2.5) ease-in-out calc(var(--crumb-time-swap) * 3) infinite; }
+@keyframes crumb-skeleton-in { from { opacity:0; } } @keyframes crumb-skeleton-fade { 50% { opacity:.5; } }
+.crumb-skeleton-content { animation:crumb-skeleton-in var(--crumb-time-move) linear; }
+.crumb-skeleton-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (prefers-reduced-motion:reduce) { .crumb-skeleton-shapes { animation:crumb-skeleton-in var(--crumb-time-swap) linear calc(var(--crumb-time-swap) * 2) backwards; } }
+@media (forced-colors:active) { .crumb-skeleton[data-shape="text"]::before, .crumb-skeleton:not([data-shape="text"]) { background:GrayText; } }

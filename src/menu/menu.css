@@ -1,0 +1,33 @@
+/* Menu. A list of actions that opens from a button. Needs tokens.css, button.css and select.css, which has the panel and its highlight. */
+.crumb-menu { --h:var(--crumb-height-control); --r:var(--crumb-radius-control); --text:var(--crumb-text-body); min-width:calc(4 * var(--crumb-space-48)); }
+.crumb-menu[data-size="small"] { --h:var(--crumb-height-small); --r:var(--crumb-radius-small); --text:var(--crumb-text-small); }
+.crumb-menu[popover] { max-height:var(--room, 100vh); }
+.crumb-menu:not([data-open]) { pointer-events:none; }
+
+/* One action. A button, or a link */
+.crumb-menu-item {
+  position:relative; display:flex; align-items:center; gap:var(--crumb-space-8); box-sizing:border-box; width:100%; height:var(--h); margin:0; padding:0 var(--crumb-space-8); border:0; border-radius:var(--r);
+  background:none; color:var(--crumb-color-ink); font:inherit; text-align:start; text-decoration:none; cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent;
+}
+.crumb-menu-item svg { flex:none; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; color:var(--crumb-color-muted); transition:color var(--crumb-time-quick) linear; }
+.crumb-menu-item[data-at] svg { color:inherit; }
+.crumb-menu-label { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.crumb-menu-keys { margin-inline-start:var(--crumb-space-24); font:var(--crumb-text-label); color:var(--crumb-color-muted); }
+/* Deletes something: red, with a pale red highlight */
+.crumb-menu-item[data-danger], .crumb-menu-item[data-danger] svg { color:var(--crumb-color-error-text); }
+.crumb-menu .crumb-list-mark { transition:translate var(--crumb-time-quick) var(--crumb-ease-out), opacity var(--crumb-time-quick) linear, background-color var(--crumb-time-quick) linear; } .crumb-menu .crumb-list-mark[data-jump] { transition:none; }
+.crumb-list-mark:has(~ .crumb-menu-item[data-danger][data-at]) { background:var(--crumb-color-error-bg); }
+.crumb-menu .crumb-menu-item:is(:disabled, [aria-disabled="true"]), .crumb-menu-item:is(:disabled, [aria-disabled="true"]) :is(svg, .crumb-menu-keys) { color:var(--crumb-color-disabled-text); cursor:default; }
+
+/* Groups: a line between them, or a name */
+.crumb-menu > :not(.crumb-list-mark) + .crumb-menu-group:not([aria-labelledby])::before { content:""; display:block; height:1px; margin:var(--crumb-space-4) var(--crumb-space-8); background:var(--crumb-color-line); }
+
+/* The button keeps its hover colour while the menu is open. An arrow flips, the same as on Select */
+.crumb-button[aria-haspopup="menu"][aria-expanded="true"]:not(:active) { background:var(--bg-hover); }
+.crumb-button .crumb-menu-arrow { transition:scale var(--crumb-time-swap) var(--crumb-ease-out); } .crumb-menu-arrow path { vector-effect:non-scaling-stroke; }
+.crumb-button[aria-expanded="true"] .crumb-menu-arrow { scale:1 -1; }
+
+/* Touch: 44 high, without keyboard shortcuts */
+@media (pointer:coarse) { .crumb-menu { --h:var(--crumb-height-large) !important; --r:var(--crumb-radius-large) !important; --text:var(--crumb-text-lead) !important; } .crumb-menu-keys { display:none; } }
+@media (prefers-reduced-motion:reduce) { .crumb-menu .crumb-list-mark, .crumb-menu-item svg, .crumb-button .crumb-menu-arrow { transition:none; } }
+@media (forced-colors:active) { .crumb-menu-group::before { background:CanvasText !important; } }

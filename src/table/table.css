@@ -1,0 +1,48 @@
+/* Table. Rows to compare across columns. Needs tokens.css, and checkbox.css when rows can be ticked.
+   Put it in a Card with wide padding. Its words line up with the edges of that padding. */
+.crumb-table-box { --reach:var(--crumb-space-12); min-width:0; margin-inline:calc(-1 * var(--reach)); padding-inline:var(--reach); overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--crumb-color-muted) 50%, transparent) transparent; border-radius:var(--crumb-radius-control); }
+.crumb-table-box:focus-visible { outline:2px solid var(--crumb-color-focus); outline-offset:0; }
+.crumb-table { --row:var(--crumb-space-12); width:100%; border-collapse:separate; border-spacing:0; font:var(--crumb-text-body); color:var(--crumb-color-ink); text-align:start; }
+.crumb-table[data-size="small"] { --row:var(--crumb-space-8); }
+.crumb-table caption { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.crumb-table :is(th, td) { padding:var(--row) var(--crumb-space-24) var(--row) 0; text-align:start; font-weight:400; vertical-align:middle; }
+[dir="rtl"] .crumb-table :is(th, td) { padding:var(--row) 0 var(--row) var(--crumb-space-24); } .crumb-table.crumb-table :is(th, td):last-child { padding-inline-end:0; }
+.crumb-table :is(th, td)[data-align="end"] { text-align:end; font-variant-numeric:tabular-nums; white-space:nowrap; } .crumb-table [data-muted] { color:var(--crumb-color-muted); }
+.crumb-table tbody th { font-weight:500; }
+/* Hairlines under the headings and between the rows. None at the top or bottom */
+.crumb-table tbody :is(th, td) { border-top:1px solid var(--crumb-color-line); }
+.crumb-table thead :is(th, td) { padding-block:0 var(--crumb-space-12); font:var(--crumb-text-label); color:var(--crumb-color-muted); white-space:nowrap; }
+
+/* A heading that sorts. The arrow shows on the one in use, and on the one being pointed at */
+.crumb-table-sort { position:relative; display:inline-flex; align-items:center; gap:var(--crumb-space-4); margin:0; padding:0; border:0; background:none; font:inherit; color:inherit; cursor:pointer; border-radius:var(--crumb-space-4); -webkit-tap-highlight-color:transparent; transition:color var(--crumb-time-quick) linear; } .crumb-table-sort::after { content:""; position:absolute; inset:calc(-1 * var(--crumb-space-8)); }
+.crumb-table-sort svg { width:12px; height:12px; flex:none; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:scale var(--crumb-time-swap) var(--crumb-ease-out), opacity var(--crumb-time-quick) linear; }
+.crumb-table th[aria-sort] .crumb-table-sort { color:var(--crumb-color-ink); } .crumb-table th[aria-sort] .crumb-table-sort svg { opacity:1; } .crumb-table th[aria-sort="descending"] .crumb-table-sort svg { scale:1 -1; }
+.crumb-table [data-align="end"] .crumb-table-sort { flex-direction:row-reverse; }
+.crumb-table-sort:focus-visible { outline:2px solid var(--crumb-color-focus); outline-offset:var(--crumb-space-2); } .crumb-table-sort:focus-visible svg { opacity:1; }
+@media (hover:hover) and (pointer:fine) { .crumb-table-sort:hover { color:var(--crumb-color-ink); } .crumb-table-sort:hover svg { opacity:1; } }
+
+/* A row that opens. Its name is the link, and the press area covers the row. The hover colour reaches 12 past the words */
+.crumb-table tbody tr { position:relative; z-index:0; } .crumb-table tbody tr > :first-child::before { content:""; position:absolute; z-index:-1; inset:0 calc(-1 * var(--reach, 12px)); border-radius:var(--crumb-radius-control); background:transparent; pointer-events:none; transition:background-color var(--crumb-time-quick) linear; }
+.crumb-table-link { margin:0; padding:0; border:0; background:none; font:inherit; color:inherit; text-align:inherit; text-decoration:none; cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent; } .crumb-table-link::after { content:""; position:absolute; z-index:1; inset:0 calc(-1 * var(--reach, 12px)); border-radius:var(--crumb-radius-control); }
+/* What can be pressed by itself stays above it. Everything else, such as a Badge, presses the row */
+:where(.crumb-table tbody tr:has(.crumb-table-link) :is(th, td)) :where(a, button, label, .crumb-field, .crumb-checkbox, .crumb-button-field):not(.crumb-table-link, [popover] *, :where(.crumb-field, .crumb-checkbox, .crumb-button-field) *) { position:relative; z-index:2; }
+@media (hover:hover) and (pointer:fine) { .crumb-table tbody tr:has(.crumb-table-link:hover) > :first-child::before { background:var(--crumb-color-row-hover); } }
+.crumb-table tbody tr[data-look="hover"] > :first-child::before { background:var(--crumb-color-row-hover); } .crumb-table tbody tr:has(.crumb-table-link:active) > :first-child::before { background:var(--crumb-color-ghost-press); }
+.crumb-table-link:focus-visible::after, .crumb-table tr[data-look="focus"] > :first-child::before { outline:2px solid var(--crumb-color-focus); outline-offset:-2px; }
+/* Ticked */
+.crumb-table tbody tr[aria-selected="true"] > :first-child::before { background:var(--crumb-color-blue-tint); }
+/* The lines beside a coloured or outlined row go, so its shape is clear */
+.crumb-table tbody tr:is([aria-selected="true"], [data-look], :has(.crumb-table-link:focus-visible)) > *, .crumb-table tbody tr:is([aria-selected="true"], [data-look], :has(.crumb-table-link:focus-visible)) + tr > * { border-top-color:transparent; } @media (hover:hover) and (pointer:fine) { .crumb-table tbody tr:has(.crumb-table-link:hover) > *, .crumb-table tbody tr:has(.crumb-table-link:hover) + tr > * { border-top-color:transparent; } }
+.crumb-table-tick { width:var(--crumb-space-20); } .crumb-table .crumb-table-tick { padding-inline-end:var(--crumb-space-12); } .crumb-table-tick .crumb-checkbox-row { min-height:0; }
+@media (pointer:coarse) { .crumb-table-tick .crumb-checkbox-row { position:relative; } .crumb-table-tick .crumb-checkbox-row::after { content:""; position:absolute; inset:calc(-1 * var(--crumb-space-12)); } .crumb-table-sort::after { inset:calc(-1 * var(--crumb-space-12)) calc(-1 * var(--crumb-space-8)); } }
+
+/* In a card, the last row's own space isn't added to the card's padding */
+.crumb-card-content:last-child > .crumb-table-box:last-child { margin-bottom:calc(-1 * var(--crumb-space-12)); } .crumb-card-content:last-child > .crumb-table-box:last-child:has([data-size="small"]) { margin-bottom:calc(-1 * var(--crumb-space-8)); }
+
+/* Nothing to show, or still loading */
+.crumb-table-empty td { padding-block:var(--crumb-space-32); text-align:center; color:var(--crumb-color-muted); } .crumb-table tbody tr.crumb-table-empty > td { text-align:center; }
+.crumb-table[aria-busy="true"] tbody { opacity:.5; transition:opacity var(--crumb-time-swap) linear; }
+
+@media (prefers-reduced-motion:reduce) { .crumb-table-sort svg { transition:none; } }
+@media (prefers-contrast:more) { .crumb-table { --crumb-color-line:var(--crumb-color-line-field); } }
+@media (forced-colors:active) { .crumb-table tbody tr[aria-selected="true"] { outline:2px solid Highlight; outline-offset:-2px; } }

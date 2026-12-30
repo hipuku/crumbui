@@ -1,0 +1,28 @@
+/* Tabs. Different content in the same place. Works in any framework. Needs tokens.css and tab-row.js. */
+/* The two ends of the underline, from the start of the row. One is quick and one is slow, so it stretches on the way and closes up when it arrives */
+@property --crumb-tabs-from { syntax:"<length>"; inherits:true; initial-value:0px; }
+@property --crumb-tabs-to { syntax:"<length>"; inherits:true; initial-value:0px; }
+.crumb-tabs { min-width:0; color:var(--crumb-color-ink); text-align:start; }
+/* The words start at the edge, in line with the content. The hairline is part of the row, so the underline sits on it. The row reaches 8 past each end, so the focus outline isn't cut off */
+.crumb-tabs-row { position:relative; display:flex; gap:var(--crumb-space-24); min-width:0; margin-inline:calc(-1 * var(--crumb-space-8)); padding-inline:var(--crumb-space-8); overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; } .crumb-tabs-row::-webkit-scrollbar { display:none; }
+.crumb-tabs-row::before { content:""; position:absolute; inset:auto var(--crumb-space-8) 0; width:calc(max(100%, var(--row, 0px)) - 2 * var(--crumb-space-8)); height:1px; background:var(--crumb-color-line); }
+.crumb-tabs[data-full-width] .crumb-tabs-row { gap:0; } .crumb-tabs[data-full-width] .crumb-tab { flex:1; justify-content:center; padding-inline:var(--crumb-space-8); }
+.crumb-tab { position:relative; flex:none; display:flex; align-items:center; gap:var(--crumb-space-8); box-sizing:border-box; height:var(--crumb-height-large); margin:0; padding:0; border:0; background:none; font:var(--crumb-text-strong); color:var(--crumb-color-muted); text-decoration:none; white-space:nowrap; cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; outline:none; transition:color var(--crumb-time-swap) linear; }
+/* The space between the words can be pressed too */
+.crumb-tab::after { content:""; position:absolute; inset:0 calc(-1 * var(--crumb-space-12)); } .crumb-tab:first-child::after { inset-inline-start:0; } .crumb-tabs[data-full-width] .crumb-tab::after { inset:0; }
+.crumb-tab svg { flex:none; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.crumb-tab-count { font:var(--crumb-text-small); color:var(--crumb-color-muted); }
+.crumb-tab:is([aria-selected="true"], [aria-current]), .crumb-tab[data-look="hover"] { color:var(--crumb-color-ink); } @media (hover:hover) and (pointer:fine) { .crumb-tab:hover:not(:disabled) { color:var(--crumb-color-ink); } }
+.crumb-tab:focus-visible::before, .crumb-tab[data-look="focus"]::before { content:""; position:absolute; inset:var(--crumb-space-8) calc(-1 * var(--crumb-space-8)); border-radius:var(--crumb-radius-label); outline:2px solid var(--crumb-color-focus); outline-offset:-2px; }
+.crumb-tab:disabled { color:var(--crumb-color-disabled-text); cursor:default; } .crumb-tab:disabled .crumb-tab-count { color:inherit; }
+/* The underline */
+.crumb-tabs-line { position:absolute; inset-block-end:0; inset-inline-start:0; width:var(--row, 100%); height:2px; background:var(--crumb-color-ink); pointer-events:none; clip-path:inset(0 calc(var(--row, 100%) - var(--crumb-tabs-to)) 0 var(--crumb-tabs-from) round 1px); transition:--crumb-tabs-from var(--crumb-time-settle) var(--crumb-ease-out), --crumb-tabs-to var(--crumb-time-swap) var(--crumb-ease-out); }
+.crumb-tabs-line[data-way="back"] { transition-duration:var(--crumb-time-swap), var(--crumb-time-settle); } .crumb-tabs-line[data-still] { transition:none; } [dir="rtl"] .crumb-tabs-line { clip-path:inset(0 var(--crumb-tabs-from) 0 calc(var(--row, 100%) - var(--crumb-tabs-to)) round 1px); }
+/* More to scroll to: the words fade out at that edge */
+.crumb-tabs-row { --before:0px; --after:0px; } .crumb-tabs-row[data-before] { --before:var(--crumb-space-48); } .crumb-tabs-row[data-after] { --after:var(--crumb-space-48); }
+.crumb-tabs-row:is([data-before], [data-after]) { mask-image:linear-gradient(to right, transparent, #000 var(--before), #000 calc(100% - var(--after)), transparent); } [dir="rtl"] .crumb-tabs-row:is([data-before], [data-after]) { mask-image:linear-gradient(to left, transparent, #000 var(--before), #000 calc(100% - var(--after)), transparent); }
+/* The content */
+.crumb-tab-panel { padding-top:var(--crumb-space-20); font:var(--crumb-text-body); outline:none; } .crumb-tab-panel[data-new] { animation:crumb-tab-panel var(--crumb-time-move) linear; } @keyframes crumb-tab-panel { from { opacity:0; } }
+.crumb-tab-panel:focus-visible { outline:2px solid var(--crumb-color-focus); outline-offset:var(--crumb-space-4); border-radius:var(--crumb-space-4); }
+@media (prefers-reduced-motion:reduce) { .crumb-tabs-line { transition:none; } }
+@media (prefers-contrast:more) { .crumb-tabs { --crumb-color-line:var(--crumb-color-line-field); } } @media (forced-colors:active) { .crumb-tabs-line { background:Highlight; forced-color-adjust:none; } }

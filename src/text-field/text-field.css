@@ -1,0 +1,82 @@
+/* Text field. Works in any framework. Needs tokens.css and spinner.css.
+   A flat fill with a thin edge, so an empty field can be seen (3:1, WCAG 1.4.11). Put it on a card, not on the page background. */
+.crumb-field {
+  --h:var(--crumb-height-control); --r:var(--crumb-radius-control); --pad:var(--crumb-space-12); --text:var(--crumb-text-body);
+  --fill:var(--crumb-color-field); --lift:var(--crumb-color-surface); --edge:var(--crumb-color-line-field); --line:var(--crumb-color-focus);   /* --edge is the line at rest, --line the one with focus. --lift is what the fill moves towards on hover */
+  position:relative; display:grid; min-width:0; text-align:start; color:var(--crumb-color-ink);
+}
+.crumb-field[data-size="small"] { --h:var(--crumb-height-small); --r:var(--crumb-radius-small); --text:var(--crumb-text-small); }
+/* Touch: 44 high, with 16 text because iPhones zoom in on anything smaller */
+@media (pointer:coarse) { .crumb-field { --h:var(--crumb-height-large) !important; --r:var(--crumb-radius-large) !important; --text:var(--crumb-text-lead) !important; } }
+
+/* The label, the description and the error line up with the edge of the field, not with the text inside it */
+.crumb-field-label { display:flex; gap:var(--crumb-space-8); margin-bottom:var(--crumb-space-8); padding:0; font:var(--crumb-text-small-strong); overflow-wrap:anywhere; }
+.crumb-field-optional { font-weight:400; color:var(--crumb-color-muted); }
+.crumb-field-label[data-hidden] { position:absolute; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+.crumb-field-box {
+  display:flex; align-items:center; gap:var(--crumb-space-8); box-sizing:border-box; min-width:0;
+  height:var(--h); padding:0 var(--pad); border-radius:var(--r); font:var(--text); cursor:text;
+  background:var(--fill); box-shadow:inset 0 0 0 1px var(--edge);
+  transition:background-color var(--crumb-time-swap) linear, box-shadow var(--crumb-time-swap) linear;
+}
+.crumb-field-input { flex:1; min-width:0; width:100%; height:100%; margin:0; padding:0; border:0; border-radius:0; background:none; outline:none; appearance:none; font:inherit; color:inherit; caret-color:var(--line); text-overflow:ellipsis; }
+/* The input reaches the edges, so pressing anywhere starts typing */
+.crumb-field-input:first-child { margin-inline-start:calc(-1 * var(--pad)); padding-inline-start:var(--pad); border-start-start-radius:inherit; border-end-start-radius:inherit; }
+.crumb-field-input:last-child { margin-inline-end:calc(-1 * var(--pad)); padding-inline-end:var(--pad); border-start-end-radius:inherit; border-end-end-radius:inherit; }
+.crumb-field-input::placeholder { color:var(--crumb-color-muted); opacity:1; }
+/* The browser's own cross and eye. On separate lines, because a browser drops the whole rule if it doesn't know one of them */
+.crumb-field-input::-webkit-search-cancel-button { display:none; }
+.crumb-field-input::-webkit-search-decoration { display:none; }
+.crumb-field-input::-ms-reveal { display:none; }
+/* Keeps the browser's own yellow or blue off a saved email */
+.crumb-field-input:autofill { -webkit-text-fill-color:var(--crumb-color-ink); transition:background-color 1s step-end 99999s; }
+.crumb-field-box > svg, .crumb-field-button svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.crumb-field-box > svg, .crumb-field-affix { color:var(--crumb-color-muted); }
+.crumb-field-affix { flex:none; white-space:nowrap; } .crumb-field-affix:first-child { margin-inline-end:calc(-1 * var(--crumb-space-4)); }
+
+/* Hover: lighter */
+@media (hover:hover) and (pointer:fine) { .crumb-field-box:hover:not(:has(.crumb-field-input:disabled, .crumb-field-input[readonly])) { background:color-mix(in srgb, var(--fill), var(--lift) 50%); } }
+.crumb-field[data-look="hover"] .crumb-field-box { background:color-mix(in srgb, var(--fill), var(--lift) 50%); }
+/* Focused: the hover fill stays and the edge turns blue. It's 2 thick, like the other focus rings, and grows inwards, so nothing moves */
+.crumb-field-box.crumb-field-box:has(.crumb-field-input:focus), .crumb-field[data-look="focus"] .crumb-field-box { background:color-mix(in srgb, var(--fill), var(--lift) 50%); box-shadow:inset 0 0 0 2px var(--line); }
+
+/* Error */
+.crumb-field[data-error] { --fill:var(--crumb-color-error-bg); --edge:var(--crumb-color-danger); --line:var(--crumb-color-danger); }
+/* Disabled */
+.crumb-field:has(.crumb-field-input:disabled) { --fill:var(--crumb-color-disabled-bg); --edge:transparent; color:var(--crumb-color-disabled-text); }
+.crumb-field:has(.crumb-field-input:disabled) :is(.crumb-field-box, .crumb-field-box > *) { cursor:default; color:inherit; }
+.crumb-field-input:disabled { -webkit-text-fill-color:currentColor; opacity:1; } .crumb-field-input:disabled::placeholder { color:inherit; }
+/* Read-only: no fill, no edge */
+.crumb-field:has(.crumb-field-input[readonly]:not(:disabled)) { --pad:0px; --edge:transparent; } .crumb-field-box:has(.crumb-field-input[readonly]:not(:disabled)) { background:none; }
+.crumb-field-box.crumb-field-box:has(.crumb-field-input[readonly]:focus) { border-radius:var(--crumb-space-4); }
+
+/* A small button inside: Clear, or Show password. 4 from the edge, like the piece in a segmented control */
+.crumb-field-button { position:relative; flex:none; display:grid; place-items:center; width:calc(var(--h) - var(--crumb-space-8)); height:calc(var(--h) - var(--crumb-space-8)); margin:0; margin-inline-end:calc(var(--crumb-space-4) - var(--pad)); padding:0; border:0; border-radius:calc(var(--r) - var(--crumb-space-4)); background:transparent; color:var(--crumb-color-muted); cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; transition:opacity var(--crumb-time-quick) linear, scale var(--crumb-time-swap) var(--crumb-ease-out), background-color var(--crumb-time-quick) linear, color var(--crumb-time-quick) linear, visibility 0s; }
+@media (hover:hover) and (pointer:fine) { .crumb-field-button:hover { background:var(--crumb-color-ghost-hover); color:var(--crumb-color-ink); } }
+.crumb-field-button:active { background:var(--crumb-color-ghost-press); scale:var(--crumb-press-scale); transition-duration:var(--crumb-time-press); }
+.crumb-field-button:focus-visible { outline:2px solid var(--crumb-color-focus); outline-offset:-2px; }
+@media (pointer:coarse) { .crumb-field-button::after { content:""; position:absolute; inset:calc(-1 * var(--crumb-space-4)); } }
+/* Clear is hidden while the field is empty */
+.crumb-field-box:has(:placeholder-shown, :disabled) .crumb-field-clear { opacity:0; scale:.8; visibility:hidden; transition-delay:0s, 0s, 0s, 0s, var(--crumb-time-quick); }
+/* Show password: a line draws across the eye */
+.crumb-field-slash { stroke-dasharray:100 100; stroke-dashoffset:100; opacity:0; transition:stroke-dashoffset var(--crumb-time-move) var(--crumb-ease-out), opacity 1ms linear var(--crumb-time-swap); }
+.crumb-field-button[data-on] .crumb-field-slash { stroke-dashoffset:0; opacity:1; transition-delay:0s; }
+/* Status: the Spinner, with a green tick */
+.crumb-field-box .crumb-spinner { flex:none; color:var(--crumb-color-muted); transition:color var(--crumb-time-swap) linear; } .crumb-field-box .crumb-spinner[data-state="done"] { color:var(--crumb-color-success-text); }
+
+/* Help and error share one space, so the layout doesn't move when they swap */
+.crumb-field-note { display:grid; grid-template-rows:0fr; opacity:0; font:var(--crumb-text-small); color:var(--crumb-color-muted); transition:grid-template-rows var(--crumb-time-move) var(--crumb-ease-out), opacity var(--crumb-time-move) var(--crumb-ease-out), visibility 0s linear var(--crumb-time-move); }
+.crumb-field-note[data-show] { grid-template-rows:1fr; opacity:1; transition-delay:0s; }
+.crumb-field-note:not([data-show])[data-kind="description"] { visibility:hidden; }
+.crumb-field-note[data-kind="error"] { color:var(--crumb-color-error-text); }
+.crumb-field-note > span { min-height:0; overflow:hidden; } .crumb-field-note > span > span { display:block; padding-top:var(--crumb-space-8); text-wrap:pretty; overflow-wrap:anywhere; }
+
+/* Reduced motion: fades only */
+@media (prefers-reduced-motion:reduce) {
+  .crumb-field-note { transition:opacity var(--crumb-time-swap) linear; }
+  .crumb-field-button, .crumb-field-button:active, .crumb-field-box:has(:placeholder-shown) .crumb-field-clear { scale:1; } .crumb-field-slash { transition:none; }
+}
+/* More contrast: a darker edge, and one on disabled fields too */
+@media (prefers-contrast:more) { .crumb-field { --edge:var(--crumb-color-ink); } .crumb-field:has(.crumb-field-input:disabled) { --edge:var(--crumb-color-line-field); } }
+@media (forced-colors:active) { .crumb-field-box { outline:1px solid FieldText; outline-offset:-1px; } .crumb-field-box:has(.crumb-field-input:focus) { outline:2px solid Highlight; outline-offset:0; } }

@@ -1,6 +1,6 @@
 # Crumb UI
 
-A React UI kit with 31 components. The styling is plain CSS, in light and dark.
+A React UI kit for web apps. The styling is plain CSS, in light and dark.
 
 ## Install
 
@@ -38,7 +38,12 @@ The kit uses Mona Sans, and Geist Mono for code. It doesn't load them. Add them 
 
 ## Tokens
 
-Every colour, space, corner, height and time is a CSS variable that starts with `--crumb-`. Set one again after the kit's styles to change it.
+Every colour, space, corner, height and time is a CSS variable that starts with `--crumb-`. Import them once, before your own styles, and your styles can use and change them:
+
+```tsx
+import "crumbui/tokens.css";
+import "./index.css";
+```
 
 ## Without React
 

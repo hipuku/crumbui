@@ -1,0 +1,19 @@
+/* Combobox. A Select you can type in. Needs tokens.css, text-field.css and select.css.
+   It starts as the same HTML as Select, plus the class crumb-combobox. Without combobox-html.js, it works as a Select. */
+.crumb-combobox .crumb-field-box, .crumb-combobox input.crumb-field-input { cursor:text; }
+.crumb-combobox select[hidden] { display:none; }
+.crumb-combobox .crumb-field-box:has(:disabled), .crumb-combobox .crumb-field-input:disabled { cursor:default; }
+/* The arrow opens the list too. The part you can press reaches the edges */
+.crumb-combobox .crumb-field-box > svg { box-sizing:content-box; inset-inline-end:0; padding:calc((var(--h) - 16px) / 2) var(--pad) calc((var(--h) - 16px) / 2) var(--crumb-space-8); pointer-events:auto; cursor:pointer; }
+.crumb-combobox[dir="rtl"] .crumb-field-box > svg, [dir="rtl"] .crumb-combobox .crumb-field-box > svg { padding-inline:var(--pad) var(--crumb-space-8); }
+/* Finding: the letters that match stay dark, and the rest of the name goes grey */
+.crumb-list mark { background:none; color:inherit; }
+.crumb-list[data-finding] .crumb-list-row > span { color:var(--crumb-color-muted); } .crumb-list[data-finding] mark { color:var(--crumb-color-ink); }
+.crumb-list-row[hidden], .crumb-list [role="group"][hidden] { display:none; }
+.crumb-list-none { display:flex; align-items:center; height:var(--h); padding:0 var(--crumb-space-8); color:var(--crumb-color-muted); }
+/* The list moves to its new height as it gets shorter or longer */
+.crumb-list[data-sizing] { overflow:hidden; transition:opacity var(--out, var(--crumb-time-quick)) linear var(--hold, 0s), translate 0s calc(var(--out, var(--crumb-time-quick)) + var(--hold, 0s)), height var(--crumb-time-swap) var(--crumb-ease-out); }
+.crumb-list[data-open][data-sizing] { transition:opacity var(--crumb-time-quick) linear, translate var(--crumb-time-swap) var(--crumb-ease-out), height var(--crumb-time-swap) var(--crumb-ease-out); }
+/* Says how many matches there are, for screen readers */
+.crumb-combobox-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (prefers-reduced-motion:reduce) { .crumb-list[data-sizing], .crumb-list[data-open][data-sizing] { transition:opacity var(--crumb-time-quick) linear; } }

@@ -1,0 +1,18 @@
+/* Progress. How far along something is. Works in any framework, with no script. Needs tokens.css.
+   Set --at from 0 to 1 on .crumb-progress. Leave it out when the amount isn't known. */
+.crumb-progress { --passed:var(--crumb-color-blue); --thick:var(--crumb-space-8); display:grid; gap:var(--crumb-space-8); min-width:0; color:var(--crumb-color-ink); text-align:start; }
+.crumb-progress[data-size="small"] { --thick:var(--crumb-space-4); }
+.crumb-progress-head { display:flex; align-items:baseline; gap:var(--crumb-space-12); font:var(--crumb-text-label); } .crumb-progress-label { flex:1; min-width:0; overflow-wrap:anywhere; text-wrap:pretty; } .crumb-progress-value { flex:none; color:var(--crumb-color-muted); font-variant-numeric:tabular-nums; }
+.crumb-progress-track { position:relative; height:var(--thick); border-radius:var(--crumb-radius-round); background:var(--crumb-color-fill); overflow:hidden; } [dir="rtl"] .crumb-progress-track { scale:-1 1; }
+/* The part that's done. Its end stays round, and it's never shorter than it's thick */
+.crumb-progress-track::before { content:""; position:absolute; inset:0; border-radius:inherit; background:var(--passed); clip-path:inset(0 calc(100% - max(var(--thick) * min(1, var(--at) * 1000), 100% * var(--at))) 0 0 round var(--crumb-radius-round)); transition:clip-path var(--crumb-time-settle) var(--crumb-ease-out), background-color var(--crumb-time-swap) linear; }
+/* The amount isn't known: a short piece goes along, and slows at each end */
+.crumb-progress[data-unknown] .crumb-progress-track::before { width:40%; clip-path:none; animation:crumb-progress-along calc(var(--crumb-time-turn) * 2) ease-in-out infinite; } @keyframes crumb-progress-along { from { transform:translateX(-100%); } to { transform:translateX(250%); } }
+/* It failed: it stops where it was, in red, and says why */
+.crumb-progress[data-failed] { --passed:var(--crumb-color-danger); } .crumb-progress-note { margin:0; font:var(--crumb-text-small); color:var(--crumb-color-error-text); }
+.crumb-progress-label[data-hidden] { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; } .crumb-progress-head:not(:has(> :not([data-hidden]))) { position:absolute; }
+/* New words fade in */
+.crumb-progress-value[data-new] { animation:crumb-progress-words var(--crumb-time-swap) linear; } @keyframes crumb-progress-words { from { opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .crumb-progress-track::before { transition:background-color var(--crumb-time-swap) linear; } .crumb-progress[data-unknown] .crumb-progress-track::before { width:100%; animation:crumb-progress-fade calc(var(--crumb-time-turn) * 2) ease-in-out infinite; } }
+.crumb-progress[data-look="calm"] .crumb-progress-track::before { width:100%; animation:crumb-progress-fade calc(var(--crumb-time-turn) * 2) ease-in-out infinite; } @keyframes crumb-progress-fade { 0%, 100% { opacity:.35; } 50% { opacity:.8; } }
+@media (prefers-contrast:more) { .crumb-progress-track { box-shadow:inset 0 0 0 1px var(--crumb-color-line-field); } } @media (forced-colors:active) { .crumb-progress-track { forced-color-adjust:none; background:Canvas; box-shadow:inset 0 0 0 1px CanvasText; --passed:Highlight; } }

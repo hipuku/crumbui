@@ -1,0 +1,40 @@
+/* Popover. A small panel that opens from a button. Needs tokens.css and button.css. */
+.crumb-popover {
+  box-sizing:border-box; width:calc(6 * var(--crumb-space-48)); max-width:100%; padding:var(--crumb-space-16); border-radius:var(--crumb-radius-card);
+  background:var(--crumb-color-floating); color:var(--crumb-color-ink); box-shadow:var(--crumb-shadow-floating); font:var(--crumb-text-body); text-align:start; outline:none;
+  display:flex; flex-direction:column; overflow:hidden;
+  opacity:0; translate:calc(var(--from-x, 0) * var(--crumb-travel)) calc(var(--from, -1) * var(--crumb-travel)); transition:opacity var(--crumb-time-quick) linear, translate 0s linear var(--crumb-time-quick);
+}
+.crumb-popover[popover]:not(:popover-open) { display:none; }
+.crumb-popover[popover] { position:fixed; inset:auto; margin:0; border:0; max-width:calc(100vw - var(--crumb-space-16)); max-height:var(--room, 100vh); }
+/* Moves away from the button as it opens. Only fades as it closes */
+.crumb-popover[data-open] { opacity:1; translate:0 0; transition:opacity var(--crumb-time-quick) linear, translate var(--crumb-time-swap) var(--crumb-ease-out); }
+.crumb-popover:not([data-open]) { pointer-events:none; }
+
+/* A form around the parts takes no space of its own */
+.crumb-popover-form { display:contents; }
+/* 16 from every edge to what you can see. The title, labels, fields and options share one left edge */
+.crumb-popover-title, .crumb-popover-text, .crumb-popover-actions { flex:none; } .crumb-popover-title, .crumb-popover-text { margin:0; } .crumb-popover-title { font:var(--crumb-text-strong); } .crumb-popover-text { color:var(--crumb-color-muted); }
+.crumb-popover-title + .crumb-popover-text { margin-top:var(--crumb-space-4); }
+/* Only the content scrolls. It reaches both sides of the popover, and 4 above and below, so nothing inside is cut off */
+.crumb-popover-content { --top:var(--crumb-space-16); display:grid; align-content:start; gap:var(--crumb-space-16); flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--crumb-color-muted) 50%, transparent) transparent;
+  margin-inline:calc(-1 * var(--crumb-space-16)); padding:var(--crumb-space-4) var(--crumb-space-16); margin-block:calc(var(--top) - var(--crumb-space-4) - 1px) calc(-1 * var(--crumb-space-4) - 1px); border-block:1px solid transparent; transition:border-color var(--crumb-time-quick) linear; }
+.crumb-popover-content[data-above] { border-top-color:var(--crumb-color-line); } .crumb-popover-content[data-below]:not(:last-child) { border-bottom-color:var(--crumb-color-line); }
+.crumb-popover-content:first-child { margin-top:calc(-1 * var(--crumb-space-16)); padding-top:var(--crumb-space-16); border-top:0; } .crumb-popover-content:last-child { margin-bottom:calc(-1 * var(--crumb-space-16)); padding-bottom:var(--crumb-space-16); border-bottom:0; }
+/* With only words inside, the keyboard focus goes to them, so the arrow keys scroll */
+.crumb-popover-content:focus-visible { outline:2px solid var(--crumb-color-focus); outline-offset:calc(-1 * var(--crumb-space-4)); border-radius:var(--crumb-radius-control); }
+/* Almost no room: everything scrolls together */
+.crumb-popover[data-tight] { overflow-y:auto; overscroll-behavior:contain; } .crumb-popover[data-tight] .crumb-popover-content { flex:none; }
+.crumb-popover-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:var(--crumb-space-8); }
+.crumb-popover-actions:not(:first-child) { margin-top:var(--crumb-space-16); }
+/* The title names the only field or list, so it sits as close as that label would */
+.crumb-popover-title + .crumb-popover-content:has(> :first-child > .crumb-field-label[data-hidden]) { --top:var(--crumb-space-8); } .crumb-popover-title + .crumb-popover-content:has(> .crumb-checkbox-group:first-child > .crumb-field-label[data-hidden]) { --top:var(--crumb-space-4); }
+/* Rows have space around them that can't be seen. It isn't added to the padding */
+.crumb-popover-content:last-child > :is(.crumb-checkbox-group, .crumb-checkbox):last-child:not(:has(> .crumb-field-note[data-show])) { margin-bottom:calc(-1 * var(--crumb-space-8)); }
+
+/* The button keeps its hover colour while the popover is open */
+.crumb-button[aria-haspopup="dialog"][aria-expanded="true"]:not(:active) { background:var(--bg-hover); }
+
+@media (prefers-reduced-motion:reduce) { .crumb-popover, .crumb-popover[data-open] { translate:0 0; transition:opacity var(--crumb-time-quick) linear; } }
+@media (prefers-contrast:more) { .crumb-popover { outline:1px solid var(--crumb-color-line-field); } }
+@media (forced-colors:active) { .crumb-popover { outline:1px solid CanvasText; } }

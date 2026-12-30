@@ -51,7 +51,7 @@ export default function () {
   };
   const add = addIt({
     React: ['jsx', react, 'Installs as a package. Accepts every input attribute, such as name and required.'],
-    'Copy code': ['shell', () => 'npx shadcn@latest add crumbui.dev/r/text-field.json', 'Copies the files into your project, where you can edit them.'],
+    'Copy code': ['shell', () => 'npx shadcn@latest add https://crumbui.dev/r/text-field.json', 'Copies the files into your project, where you can edit them.'],
     HTML: ['html', html, 'Also needs text-field-html.js, which handles clearing, showing passwords and errors.'],
     'AI agents': ['shell', () => '# Add the whole kit\nnpx skills add crumbui\n\n# Or one page, as plain text\ncrumbui.dev/text-field.md', 'Includes the usage rules, such as writing errors that explain the fix.'],
   }, 'Generated from the example. The package isn’t published yet.');

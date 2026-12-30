@@ -1,7 +1,7 @@
 {
   "name": "crumbui",
   "version": "0.1.0",
-  "description": "A React UI kit with 31 components. Plain CSS, in light and dark.",
+  "description": "A React UI kit for web apps. Plain CSS, in light and dark.",
   "license": "MIT",
   "author": "hipuku",
   "homepage": "https://crumbui.dev",
@@ -37,6 +37,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "axe-core": "^4.13.0",
+    "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^5.9.3",

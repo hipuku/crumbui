@@ -1,4 +1,4 @@
-// The logo in the top bar. At rest it's only the word. On hover the letters shrink into crumbs, the crumbs gather into a cookie, and the cookie gets eaten until the pointer leaves
+// The logo in the top bar. At rest it's only the word. After 5 seconds of hovering, the letters shrink into crumbs, the crumbs gather into a cookie, and the cookie gets eaten until the pointer leaves
 const NS = 'http://www.w3.org/2000/svg', SIZE = 28, WORD = 'crumb ui', root = document.documentElement;
 // The cookie, from whole to the last piece, in a 24 box
 const PIECES = [
@@ -11,6 +11,8 @@ const PIECES = [
 ];
 // Where each bite lands: x, y
 const BITES = [[17.500, 6.600], [11.700, 5], [18.600, 13.800], [11.700, 12], [10, 16]];
+// How long someone stays on it before it starts. People on their way to the homepage never see it
+const HOVER = 5000;
 const GAPS = [420, 340, 460, 360, 400];
 
 const slow = () => parseFloat(getComputedStyle(root).getPropertyValue('--crumb-slow')) || 1;
@@ -39,7 +41,7 @@ export function logo(box) {
         on(c, [{ transform: place(x, y, 0) }, { transform: place(x, y, 1) }], i * step + shrink * .4, shrink * .6),
         // Along and up are apart, so each crumb hops instead of sliding
         on(c, [{ transform: 'none', easing: 'cubic-bezier(.4,0,.6,1)' }, { transform: `translate(${to[0] - x}px,${to[1] - y}px)` }], i * step + shrink, fly, 'linear', 'add'),
-        on(c, [{ transform: 'translateY(0)', easing: 'cubic-bezier(.2,.6,.4,1)' }, { transform: `translateY(${-3 - x * .09}px)`, easing: 'cubic-bezier(.6,0,.8,.4)' }, { transform: 'translateY(0)' }], i * step + shrink, fly, 'linear', 'add'),
+        on(c, [{ transform: 'translateY(0)', easing: 'cubic-bezier(.2,.6,.4,1)' }, { transform: `translateY(${-3 - Math.abs(x - 12) * .14}px)`, easing: 'cubic-bezier(.6,0,.8,.4)' }, { transform: 'translateY(0)' }], i * step + shrink, fly, 'linear', 'add'),
         on(c, [{ opacity: 1 }, { opacity: 0 }], i * step + land - 40, 80),
       ];
     });
@@ -51,7 +53,7 @@ export function logo(box) {
 
   const run = async to => {
     if (way === to) return; const mine = ++turn, still = () => mine === turn, wait = ms => new Promise(done => setTimeout(done, ms * slow()));
-    if (to > 0) { await wait(80); if (!still()) return; if (!moves.length) build(); }
+    if (to > 0) { await new Promise(done => setTimeout(done, HOVER)); if (!still()) return; if (!moves.length) build(); }
     way = to; for (const m of moves) { m.playbackRate = (to > 0 ? 1 : -1.25) / slow(); m.play(); }
     await Promise.all(moves.map(m => m.finished)).catch(() => {}); if (!still()) return;
     if (to < 0) return clear();
@@ -74,8 +76,8 @@ export function logo(box) {
     c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${out * .6}px,-1.5px)`, opacity: 1, offset: .25, easing: 'ease-in' }, { transform: `translate(${out}px,${9 + i * 1.5}px)`, opacity: 0 }], { duration: (460 + i * 60) * slow(), fill: 'forwards' }).finished.then(() => c.remove(), () => c.remove());
   });
 
-  let touch; const calm = () => root.dataset.calm === 'true';
-  box.addEventListener('pointerenter', e => { if (calm()) return; clearTimeout(touch); run(1); if (e.pointerType === 'touch') touch = setTimeout(() => leave(), 3600 * slow()); });
+  const calm = () => root.dataset.calm === 'true';
+  box.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch' && !calm()) run(1); });
   box.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') leave(); });
   const leave = () => { if (way > 0) run(-1); else if (!way) turn++; };
   show(-1);

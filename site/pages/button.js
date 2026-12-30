@@ -41,7 +41,7 @@ const html = () => {
 };
   const add = addIt({
   React: ['jsx', react, 'Installs as a package.'],
-  'Copy code': ['shell', () => 'npx shadcn@latest add crumbui.dev/r/button.json', 'Copies the files into your project, where you can edit them.'],
+  'Copy code': ['shell', () => 'npx shadcn@latest add https://crumbui.dev/r/button.json', 'Copies the files into your project, where you can edit them.'],
   HTML: ['html', html, 'Works with Vue, Svelte or plain HTML. The loading, success and error states need button-html.js.'],
   'AI agents': ['shell', () => '# Add the whole kit\nnpx skills add crumbui\n\n# Or one page, as plain text\ncrumbui.dev/button.md', 'Includes the usage rules, such as one Primary per view.'],
   }, 'Generated from the example. The package isn’t published yet.');

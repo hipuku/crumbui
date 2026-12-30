@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig } from 'vite';
 import { handouts } from './scripts/handouts.mjs';
@@ -19,11 +20,15 @@ const files = {
   async generateBundle() { for (const [fileName, source] of await handouts()) this.emitFile({ type: 'asset', fileName, source }); },
 };
 
+// GSAP isn't MIT like the rest. Its notice has to stay with its code, and the build takes comments out
+const GSAP = `/*! GSAP ${JSON.parse(readFileSync(join(ROOT, 'node_modules/gsap/package.json'), 'utf8')).version}. https://gsap.com. Copyright 2008-2026, GreenSock. All rights reserved. Subject to the terms at https://gsap.com/standard-license */`;
+const notice = { name: 'gsap-notice', generateBundle: { order: 'post', handler(_, files) { for (const f of Object.values(files)) if (f.type === 'chunk' && Object.keys(f.modules).some(m => m.includes('node_modules/gsap'))) f.code = `${GSAP}\n${f.code}`; } } };
+
 export default defineConfig({
   root: join(ROOT, 'site'),
   // Addresses inside the pages are relative, so the site works from any folder
   base: './',
-  plugins: [files],
+  plugins: [files, notice],
   server: { port: 4400, fs: { allow: [ROOT] } },
   preview: { port: 4401 },
   build: { outDir: join(ROOT, 'dist-site'), emptyOutDir: true, target: 'es2022', rolldownOptions: { input: [join(ROOT, 'site/index.html'), join(ROOT, 'site/screen.html')] } },

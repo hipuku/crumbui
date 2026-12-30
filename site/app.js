@@ -1,4 +1,4 @@
-// Side navigation, the top bar, and showing one part at a time
+// Side navigation, the top bar, and showing one page at a time
 import { $, el } from './site.js';
 import { toast } from '../src/toast/toast.js';
 import { search } from './search.js';
@@ -38,7 +38,9 @@ import Pagination from './pages/pagination.js';
 import SideNavigation, { links as navLinks } from './pages/side-navigation.js';
 import { sideNavigation } from '../src/side-navigation/nav.js';
 import { tooltip } from '../src/tooltip/tip.js';
-import { drawKeys } from '../src/select/select-list.js';
+import { guides, guidePage } from './guide.js';
+import { home } from './home.js';
+import { version } from '../package.json';
 const pages = { button: Button, link: Link, spinner: Spinner, 'text-field': TextField, 'text-area': TextArea, select: Select, combobox: Combobox, checkbox: Checkbox, radio: Radio, switch: Switch, slider: Slider, 'segmented-control': SegmentedControl, menu: Menu, popover: Popover, tooltip: Tooltip, dialog: Dialog, drawer: Drawer, badge: Badge, avatar: Avatar, card: Card, divider: Divider, table: Table, accordion: Accordion, callout: Callout, toast: Toast, progress: Progress, skeleton: Skeleton, tabs: Tabs, breadcrumbs: Breadcrumbs, pagination: Pagination, 'side-navigation': SideNavigation }, root = document.documentElement;
 // What's always on the page comes first, then what opens over it, then what the app says back.
 // Inside a group, they're in alphabetical order
@@ -51,13 +53,16 @@ const groups = {
   Feedback: ['Callout', 'Progress', 'Skeleton', 'Spinner', 'Toast'],
 };
 const slug = n => n.toLowerCase().replace(/ /g, '-');
+// The guides come first, in the order they're read
+for (const g of guides) pages[g.slug] = () => guidePage(g);
+pages.home = () => home(groups, slug);
 const nav = $('#nav');
 // The list on the left is the kit's own Side navigation
-const all = () => navLinks(Object.entries(groups).map(([g, l]) => [g, l.map(n => [n, '#/' + slug(n)])]));
+const all = () => navLinks(Object.entries({ 'Getting started': guides.map(g => g.title), ...groups }).map(([g, l]) => [g, l.map(n => [n, '#/' + slug(n)])]));
 nav.innerHTML = all();
 const links = [...nav.querySelectorAll('a')], side = sideNavigation(nav);
 // On a phone, the same list opens in a Drawer
-const drawer = el('dialog', 'crumb-dialog crumb-drawer pages', `<div class="crumb-dialog-form"><div class="crumb-dialog-head"><h2 class="crumb-dialog-title">Components</h2></div><div class="crumb-dialog-content"><nav class="crumb-nav" aria-label="Components">${all()}</nav></div></div><button type="button" class="crumb-button crumb-dialog-close" data-variant="ghost" data-size="small" data-icon-only data-close aria-label="Close"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></span></button>`);
+const drawer = el('dialog', 'crumb-dialog crumb-drawer pages', `<div class="crumb-dialog-form"><div class="crumb-dialog-head"><h2 class="crumb-dialog-title">Pages</h2></div><div class="crumb-dialog-content"><nav class="crumb-nav" aria-label="All pages">${all()}</nav></div></div><button type="button" class="crumb-button crumb-dialog-close" data-variant="ghost" data-size="small" data-icon-only data-close aria-label="Close"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></span></button>`);
 drawer.dataset.side = 'left'; document.body.append(drawer);
 const list = drawer.querySelector('nav'), small = sideNavigation(list), opened = modal(drawer, { button: $('#pages') });
 $('#pages').addEventListener('click', () => { small.place(true); list.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' }); });
@@ -105,16 +110,21 @@ function stay(put) {
   const jumped = () => { const far = Math.abs(scrollY - y) > 400; y = scrollY; if (far && !moved && hold === mine) again(); };
   again(); mine.observe($('main')); addEventListener('scroll', jumped); setTimeout(() => { mine.disconnect(); removeEventListener('scroll', jumped); }, 4000);
 }
+// At the end of every page
+const EMAIL = 'hello@crumbui.dev', footer = () => el('footer', 'foot-note', `<p>Crumb UI, MIT licence</p><p>Questions or feedback? Email <a class="crumb-link" data-variant="inline" href="mailto:${EMAIL}"><span class="crumb-link-label">${EMAIL}</span></a></p>`);
 function show() {
-  const [, id = 'button', part] = location.hash.startsWith('#/') ? location.hash.split('/') : [];
-  const a = links.find(l => l.hash === '#/' + id), main = $('main');
+  // The homepage is #/, or #/home/components for a section on it. It has no side navigation
+  const [, at0, part] = location.hash.startsWith('#/') ? location.hash.split('/') : [], id = at0 || 'home', key = pages[id] && id;
+  const a = links.find(l => l.hash === '#/' + id), main = $('main'); root.toggleAttribute('data-home', key === 'home');
   // Every page is made again on each visit, so it always starts on its defaults
-  const same = a && a === here, moves = same && !calm() ? 'smooth' : 'auto', y = back; shown = location.hash; back = undefined; clearTimeout(later);
+  const same = key && key === here, moves = same && !calm() ? 'smooth' : 'auto', y = back; shown = location.hash; back = undefined; clearTimeout(later);
   if (!same) {
-    const was = here; here = a; side.go(a); small.go([...list.querySelectorAll('a')].find(l => l.hash === a?.hash));
-    const key = a?.hash.slice(2), parts = a ? pages[key]() : [el('div', 'empty', `<h1>Page not found</h1><p class="lead">There’s no page at this address.</p><a class="crumb-link" data-variant="standalone" href="#/button"><span class="crumb-link-label">Back to Button</span></a>`)];
-    main.dataset.page = key || ''; main.replaceChildren(...parts); document.title = `${a ? a.textContent : 'Page not found'}, Crumb UI`;
-    contents(parts.filter(s => s.id), key);
+    const was = here; here = key; side.go(a); small.go([...list.querySelectorAll('a')].find(l => l.hash === a?.hash));
+    const parts = key ? pages[key]() : [el('div', 'empty', `<h1>Page not found</h1><p class="lead">There’s no page at this address.</p><a class="crumb-link" data-variant="standalone" href="#/"><span class="crumb-link-label">Go to the homepage</span></a>`)];
+    // The link in the top bar for this page. Every component's page is under Components
+    for (const l of document.querySelectorAll('.top-links a')) { if (l.hash === '#/' + key || l.hash.endsWith('components') && Object.values(groups).flat().some(n => slug(n) === key)) l.setAttribute('aria-current', l.hash === '#/' + key ? 'page' : 'true'); else l.removeAttribute('aria-current'); }
+    main.dataset.page = key || ''; main.replaceChildren(...parts, footer()); document.title = key === 'home' ? 'Crumb UI' : `${a ? a.textContent : 'Page not found'}, Crumb UI`;
+    contents(key === 'home' ? [] : parts.filter(s => s.id), key);
     // The side navigation is longer than most windows, so it scrolls to the page that's open
     const box = nav.getBoundingClientRect(), r = a?.getBoundingClientRect(); if (r) if (r.top < box.top + 32 || r.bottom > box.bottom - 32) nav.scrollTop += r.top - box.top - box.height / 2; edges();
     if (was !== null) { scrollTo(0, 0); main.dataset.in = ''; main.onanimationend = e => { if (e.target === main) delete main.dataset.in; }; }
@@ -122,7 +132,7 @@ function show() {
   // On the same page it scrolls there. A new page starts at the right place
   const at = part && document.getElementById(part);
   if (y !== undefined) { stay(() => scrollTo(0, y)); spot(); }
-  else if (at) { picked = part; if (same) at.scrollIntoView({ behavior: moves }); else stay(() => at.scrollIntoView()); spot(); } else if (location.hash === '#/' + id) scrollTo({ top: 0, behavior: moves });
+  else if (at) { picked = part; if (same) at.scrollIntoView({ behavior: moves }); else stay(() => at.scrollIntoView()); spot(); } else if (same) scrollTo({ top: 0, behavior: moves });
 }
 addEventListener('hashchange', () => { if (location.hash !== shown) show(); });
 // Pressing the same section again goes back to it, though the address stays the same
@@ -142,13 +152,12 @@ let own = false; const calmer = (v, byHand = true) => { own ||= byHand; root.dat
 if (system.matches) calmer(true, false); system.addEventListener('change', e => { if (!own) calmer(e.matches, false); });
 $('#dark').setAttribute('aria-pressed', root.dataset.theme === 'dark');
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', e => { try { if (localStorage.getItem('theme')) return; } catch {} root.dataset.theme = e.matches ? 'dark' : 'light'; $('#dark').setAttribute('aria-pressed', e.matches); });
-logo($('#logo'));
-for (const b of [$('#slow'), $('#calm'), $('#dark')]) tooltip(b, b.nextElementSibling);
-drawKeys($('#find'), '.find-keys');
+logo($('#logo')); $('#version').textContent = version;
+for (const b of [$('#find'), $('#slow'), $('#calm'), $('#dark')]) tooltip(b, b.nextElementSibling);
 // Choosing one opens its page, and moves the focus to it. A prop or a Behaviour tile also shows which one it is
-search($('#find'), groups, slug, ({ name, part, find }) => {
+search($('#find'), groups, guides, slug, ({ name, part, find }) => {
   const to = '#/' + slug(name) + (part ? '/' + part : ''); if (location.hash === to) show(); else { location.hash = to; show(); }
-  const found = find && [...document.querySelectorAll(`#${part} :is(tbody tr, .tile)`)].find(x => x.querySelector('.chip, th, h3, td')?.textContent.trim() === find);
+  const found = find && [...document.querySelectorAll(`#${part} :is(tbody tr, .tile)`)].find(x => [...x.querySelectorAll('.chip, th, h3, td')].some(n => n.textContent.trim() === find));
   if (found) { found.scrollIntoView({ block: 'center' }); found.dataset.found = ''; found.onanimationend = e => { if (e.target === found) delete found.dataset.found; }; }
   setTimeout(() => $('main').focus({ preventScroll: true }), 300);
 });

@@ -10,6 +10,8 @@ const I = {
   move: '<path d="M2.500 11.500v-7A1.500 1.500 0 0 1 4 3h2.200l1.500 1.800H12a1.500 1.500 0 0 1 1.500 1.500v5.200A1.500 1.500 0 0 1 12 13H4a1.500 1.500 0 0 1-1.500-1.500z"/>',
   link: '<path d="M6.800 9.200a2.600 2.600 0 0 0 3.700 0l2-2a2.600 2.600 0 0 0-3.700-3.700l-.6.6M9.200 6.800a2.600 2.600 0 0 0-3.700 0l-2 2a2.600 2.600 0 0 0 3.700 3.700l.6-.6"/>',
   bin: '<path d="M3 4.500h10M6.500 4.500V3h3v1.500M4.500 4.500l.5 8a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1l.5-8"/>',
+  open: '<path d="M6 3.500H4A1.500 1.500 0 0 0 2.500 5v7A1.500 1.500 0 0 0 4 13.500h7a1.500 1.500 0 0 0 1.500-1.500v-2M9 2.500h4.500V7M13.500 2.500l-6 6"/>',
+  down: '<path d="M8 3v10M4.500 9.500 8 13l3.500-3.500"/>',
   up: '<path d="M8 13V3M4.500 6.500 8 3l3.500 3.500"/>',
 };
 const DOTS = '<g fill="currentColor" stroke="none"><circle cx="3.500" cy="8" r="1.250"/><circle cx="8" cy="8" r="1.250"/><circle cx="12.500" cy="8" r="1.250"/></g>', ARROW = '<svg class="crumb-menu-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.500 6.500 3.500 3.500 3.500-3.500"/></svg>';
@@ -23,7 +25,7 @@ const trigger = (o = {}) => `<button type="button" class="crumb-button"${o.size 
 export const M = ({ list, show, side, align, size, ...o }) => trigger({ size, ...o }) + `<div class="crumb-list crumb-menu"${size === 'small' ? ' data-size="small"' : ''}${side && side !== 'bottom' ? ` data-side="${side}"` : ''}${align ? ` data-align="${align}"` : ''}>${inside(list, show)}</div>`;
 
 /** An open menu, for a picture */
-export const OM = list => `<div class="crumb-list crumb-menu" role="menu" aria-label="Pages in between" data-open>${inside(list)}</div>`;
+export const OM = (list, show) => `<div class="crumb-list crumb-menu" role="menu" aria-label="Pages in between" data-open>${inside(list, show)}</div>`;
 
 const RENAME = { t: 'Rename', icon: 'rename', keys: 'R' }, COPY = { t: 'Duplicate', icon: 'copy', keys: 'Mod+D' }, MOVE = { t: 'Move to…', icon: 'move', keys: 'M' }, LINK = { t: 'Copy link', icon: 'link', keys: 'Mod+L' }, BIN = { t: 'Delete', icon: 'bin', keys: 'Backspace', danger: true };
 const FILE = svg('<path d="M4 2.500h5L12.500 6v6A1.500 1.500 0 0 1 11 13.500H5A1.500 1.500 0 0 1 3.500 12V4A1.500 1.500 0 0 1 5 2.500zM9 2.500V6h3.500"/>');

@@ -1,4 +1,7 @@
 // The site around every component. Each part has its own page.js, which fills one <main>.
+import source from '../src/tokens.css?raw';
+import measured from './measured.json';
+import { tested } from './tested.js';
 import { runButton } from '../src/button/button-html.js';
 import { select } from '../src/select/select-html.js';
 import { ICONS } from '../src/callout/icons.js';
@@ -24,7 +27,9 @@ const go = (f, action, words) => { const b = f.firstChild; if (b.getAttribute('a
 // Code colours: tags pink, names yellow, quotes coral, import and from purple, your own values blue
 const safe = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function colour(code, lang) {
-  const rules = lang === 'shell' ? /(?<dim>#.*$)|(?<key>^(?:npm|npx)\b)|(?<str>\S+\.\w+\/\S+)|(?<attr>--?\w+)/gm
+  if (lang === 'text') return safe(code);
+  const rules = lang === 'css' ? /(?<dim>\/\*.*?\*\/)|(?<val>--crumb-[\w-]+(?=\)))|(?<attr>--?[\w-]+(?=:)|^ +[\w-]+(?=:))|(?<str>"[^"]*"|#[0-9A-F]{6})|(?<tag>^[.:\w[-]+)|(?<dim2>[{}])/gm
+    : lang === 'shell' ? /(?<dim>#.*$)|(?<key>^(?:npm|npx)\b)|(?<str>\S+\.\w+\/\S+)|(?<attr>--?\w+)/gm
     : /(?<dim>\/\/.*$|<!--.*?-->|\{\/\*.*?\*\/\})|(?<str>"[^"]*")|(?<tag><\/?\w*|(?<!=)\/?>)|(?<key>\b(?:import|from)\b)|(?<val>(?<=\{ ?)\w+(?= ?\}))|(?<attr>[\w-]+(?==)|(?<=<\w+[^<>]*\s)[a-z][\w-]*(?=[\s>\/])|^ +[a-z]\w*$)|(?<dim2>[{}=])/gm;
   let out = '', at = 0;
   for (const m of code.matchAll(rules)) { const k = Object.keys(m.groups).find(k => m.groups[k] !== undefined); out += safe(code.slice(at, m.index)) + `<span class="t-${k.replace('2', '')}">${safe(m[0])}</span>`; at = m.index + m[0].length; }
@@ -272,7 +277,7 @@ const wrap = (tag, o) => o.length > 2 ? `<${tag}\n  ${o.join('\n  ')}\n>` : `<${
 // The same four ways on every page. `needs` is what the HTML version needs, `rules` is what the text for AI agents covers
 const fourWays = (slug, react, html, needs, rules, note = 'Installs as a package.') => addIt({
   React: ['jsx', react, note],
-  'Copy code': ['shell', () => `npx shadcn@latest add crumbui.dev/r/${slug}.json`, 'Copies the files into your project, where you can edit them.'],
+  'Copy code': ['shell', () => `npx shadcn@latest add https://crumbui.dev/r/${slug}.json`, 'Copies the files into your project, where you can edit them.'],
   HTML: ['html', html, needs],
   'AI agents': ['shell', () => `# Add the whole kit\nnpx skills add crumbui\n\n# Or one page, as plain text\ncrumbui.dev/${slug}.md`, rules],
 }, 'Generated from the example. The package isn’t published yet.');
@@ -305,6 +310,13 @@ function countProps(controls, props, href) {
     if (missing.length) box.querySelector('.crumb-accordion-inside').prepend(el('div', 'prop-count', `<div class="crumb-callout" data-variant="info"><div class="crumb-callout-row">${svg(`<path d="${ICONS.info}"/>`)}<div class="crumb-callout-words"><p class="crumb-callout-title">${shown} of ${all} props are shown here</p><div class="crumb-callout-text">Not shown: ${[...new Set(missing)].join(', ')}</div></div><div class="crumb-callout-end"><a class="crumb-button" data-size="small" href="${href}"><span class="crumb-button-label">All props</span></a></div></div></div>`));
   }
 }
+// What was tested, closed at first. The same rows are in the page's .md file
+const RESULT = { Passes: 'success', Below: 'warning', 'Not tested': 'neutral' };
+const testedList = slug => {
+  const box = el('div', 'card tested', '<div class="crumb-accordion"><details class="crumb-accordion-item"><summary class="crumb-accordion-row"><h3 class="crumb-accordion-title">What was tested</h3><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg></summary><div class="crumb-accordion-inside"></div></details></div>');
+  const rows = tested(slug, measured, source).map(([name, text, is]) => [name, [name, text.replace(/`([^`]+)`/g, (_, t) => chip(t)), `<span class="crumb-badge" data-variant="${RESULT[is]}"><span class="crumb-badge-text">${is}</span></span>`]]);
+  box.querySelector('.crumb-accordion-inside').append(guideTable('What was tested', [['Test', 'name'], ['What was found', 'words'], ['Result', 'set']], rows).firstElementChild); return box;
+};
 // The pattern. Every page has these sections, in this order and with these names. One with nothing to show still says so
 const pageOf = ({ top, add, usage, tall, similar, props, states, behaviour, access }) => {
   const none = (id, title, text) => section(id, title, text);
@@ -315,7 +327,7 @@ const pageOf = ({ top, add, usage, tall, similar, props, states, behaviour, acce
     similar ? section('similar', 'Similar components', ...similar) : none('similar', 'Similar components', 'No other component does a similar job.'),
     states ? section('states', 'States', states[0], sheet(states[1])) : none('states', 'States', 'This component has no states.'),
     behaviour ? section('behaviour', 'Behaviour', 'Built into the component. Props are only needed where a tile names one.', behaviour) : none('behaviour', 'Behaviour', 'This component has no behaviour of its own.'),
-    section('access', 'Accessibility', '', guideTable('Accessibility', [['Key or need', 'name'], ['What happens', 'words']], access.map((row, i) => [i, row]))),
+    section('access', 'Accessibility', '', guideTable('Accessibility', [['Key or need', 'name'], ['What happens', 'words']], access.map((row, i) => [i, row])), testedList(top.md.replace('.md', ''))),
     section('props', 'Props', 'Props that change the appearance also have a control in the example.', ...(Array.isArray(props) ? [propTable(props)] : Object.entries(props).flatMap(([name, list]) => [el('h3', 'part', name), propTable(list, name)]))),
   ];
   // Only the example at the top can be used. Every other picture has dots behind it
@@ -324,4 +336,4 @@ const pageOf = ({ top, add, usage, tall, similar, props, states, behaviour, acce
   const longest = Math.max(...(Array.isArray(props) ? props : Object.values(props).flat()).map(([name]) => name.length)); if (longest > 11) parts.forEach(s => s.classList.add('long-names', ...(longest > 15 ? ['longest-names'] : [])));
   return parts;
 };
-export { LISTENED, ANY, BUTTONS, ANY_FUNCTION, propParts, componentPick, given, noteCode, aboutCode, groupAbout, groupDescription, keepError, similarTiles, behaviourTiles, press, again, beside, pageOf, propControls, attr, inside, quote, buttonOrLink, stateTiles, fourWays, imports, sheets, tag, show, rest, button, key, KEYS, keycap, keyed, $, el, label, make, svg, I, say, wait, field, go, safe, copy, pick, bar, tile, still, mark, slow, chip, tab, enter, space, details, options, grid, section, tryIt, addIt, stateTile, wrap };
+export { LISTENED, ANY, BUTTONS, ANY_FUNCTION, propParts, componentPick, given, noteCode, aboutCode, groupAbout, groupDescription, keepError, similarTiles, behaviourTiles, press, again, beside, pageOf, propControls, code, sheet, guideTable, copyPage, attr, inside, quote, buttonOrLink, stateTiles, fourWays, imports, sheets, tag, show, rest, button, key, KEYS, keycap, keyed, $, el, label, make, svg, I, say, wait, field, go, safe, copy, pick, bar, tile, still, mark, slow, chip, tab, enter, space, details, options, grid, section, tryIt, addIt, stateTile, wrap };

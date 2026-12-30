@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>Button, Crumb UI</title>
-<meta name="description" content="31 components for React and plain HTML, with their code, props, states and behaviour.">
+<title>Crumb UI</title>
+<meta name="description" content="Components for React and plain HTML, with their code, props, states and behaviour.">
 <script>
   // The theme that was chosen last time, or the computer's own. It runs first, so the page never flashes
   { let t; try { t = localStorage.getItem('theme'); } catch {} document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); }
@@ -20,9 +20,17 @@
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 <header class="top"><div class="top-in">
-  <button type="button" class="crumb-button" data-variant="ghost" data-icon-only id="pages" aria-label="Components"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 4.500h11M2.500 8h11M2.500 11.500h11"/></svg></span></button>
-  <strong id="logo">Crumb UI</strong>
-  <button type="button" class="crumb-button" data-variant="ghost" id="find"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="find-word">Search</span><span class="find-keys" aria-hidden="true">Mod+K</span></span></button>
+  <button type="button" class="crumb-button" data-variant="ghost" data-icon-only id="pages" aria-label="Pages"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 4.500h11M2.500 8h11M2.500 11.500h11"/></svg></span></button>
+  <a class="logo" id="logo" href="#/">Crumb UI</a>
+  <span class="top-version" id="version"></span>
+  <nav class="top-links" aria-label="Crumb UI">
+    <a href="#/installation">Installation</a>
+    <a href="#/home/components">Components</a>
+    <a href="#/ai-agents">AI agents</a>
+    <span role="link" aria-disabled="true">Changelog <span class="crumb-badge"><span class="crumb-badge-text">Soon</span></span></span>
+  </nav>
+  <button type="button" class="crumb-button" data-variant="ghost" data-icon-only id="find" aria-label="Search" aria-keyshortcuts="Meta+K Control+K"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg></span></button>
+  <div class="crumb-tooltip" popover="manual" data-side="bottom"><span class="crumb-tooltip-text">Search</span><span class="crumb-tooltip-keys" aria-hidden="true">Mod+K</span></div>
   <button type="button" class="crumb-button" data-variant="ghost" data-icon-only id="slow" aria-pressed="false" aria-label="Slow motion"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.400 12.750a6 6 0 1 1 9.200 0"/><path d="M8 9 4.750 7"/></svg></span></button>
   <div class="crumb-tooltip" popover="manual" data-side="bottom"><span class="crumb-tooltip-text">Slow motion</span></div>
   <button type="button" class="crumb-button" data-variant="ghost" data-icon-only id="calm" aria-pressed="false" aria-label="Reduced motion"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.750"/><path d="M6.500 6v4M9.500 6v4"/></svg></span></button>
@@ -31,7 +39,7 @@
   <div class="crumb-tooltip" popover="manual" data-side="bottom" data-align="end"><span class="crumb-tooltip-text">Dark mode</span></div>
 </div></header>
 <div class="shell">
-  <nav class="crumb-nav nav" aria-label="Components" id="nav"></nav>
+  <nav class="crumb-nav nav" aria-label="All pages" id="nav"></nav>
   <main id="main" tabindex="-1"></main>
   <nav class="toc" id="toc" aria-label="On this page"></nav>
 </div>

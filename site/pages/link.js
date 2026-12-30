@@ -26,7 +26,7 @@ export default function () {
   };
   const add = addIt({
     React: ['jsx', react, 'Installs as a package. Also works with your router’s link component.'],
-    'Copy code': ['shell', () => 'npx shadcn@latest add crumbui.dev/r/link.json', 'Copies the files into your project, where you can edit them.'],
+    'Copy code': ['shell', () => 'npx shadcn@latest add https://crumbui.dev/r/link.json', 'Copies the files into your project, where you can edit them.'],
     HTML: ['html', html, 'Works with Vue, Svelte or plain HTML.'],
     'AI agents': ['shell', () => '# Add the whole kit\nnpx skills add crumbui\n\n# Or one page, as plain text\ncrumbui.dev/link.md', 'Includes the usage rules, such as avoiding “Click here”.'],
   }, 'The code matches the example above. The package isn’t published yet.');

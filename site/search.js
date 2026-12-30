@@ -1,4 +1,4 @@
-// Finding a component, a prop, a key, or how something behaves. ⌘K, or Ctrl+K, opens it over any page.
+// Finding a page, a component, a prop, a token, a key, or how something behaves. ⌘K, or Ctrl+K, opens it over any page.
 // It's a Dialog, with the highlight and the rows from Select
 import { el } from './site.js';
 import { modal } from '../src/dialog/modal.js';
@@ -33,10 +33,13 @@ function read(name, md) {
   return out;
 }
 
-/** `groups` is { Actions: ['Button', …] }. `slug` makes an address from a name. `go` gets what was chosen: { name, part, find } */
-export function search(button, groups, slug, go) {
+/** `groups` is { Actions: ['Button', …] }. `guides` are the pages under Getting started. `slug` makes an address from a name. `go` gets what was chosen: { name, part, find } */
+export function search(button, groups, guides, slug, go) {
+  const START = 'Getting started', starts = guides.map(g => ({ name: g.title, group: START, also: (g.also || '').split(', ') }));
+  // The sections of a guide, and every token
+  const parts = guides.flatMap(g => g.sections.map(s => ({ kind: START, name: g.title, find: s.title, part: s.id, plain: true }))), tokens = guides.flatMap(g => g.sections.flatMap(s => s.parts.flatMap(p => p.shadows || (p.tokens === undefined ? [] : p.rows)).map(([find]) => ({ kind: 'Tokens', name: g.title, find, part: s.id }))));
   const all = Object.entries(groups).flatMap(([group, names]) => names.map(name => ({ name, group, also: (ALSO[name] || '').split(', ') })));
-  const box = el('dialog', 'crumb-dialog finder', `<div class="finder-field"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input type="text" role="combobox" aria-expanded="true" aria-controls="finder-list" aria-autocomplete="list" aria-label="Search" placeholder="Component, prop, key or behaviour" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" autofocus></div><div class="finder-room"><div class="finder-list" id="finder-list" role="listbox" aria-label="Results"></div></div><p class="vh" role="status"></p>`);
+  const box = el('dialog', 'crumb-dialog finder', `<div class="finder-field"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input type="text" role="combobox" aria-expanded="true" aria-controls="finder-list" aria-autocomplete="list" aria-label="Search" placeholder="Component, prop, token or key" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" autofocus></div><div class="finder-room"><div class="finder-list" id="finder-list" role="listbox" aria-label="Results"></div></div><p class="vh" role="status"></p>`);
   box.setAttribute('aria-label', 'Search'); document.body.append(box);
   const input = box.querySelector('input'), room = box.querySelector('.finder-room'), list = box.querySelector('.finder-list'), say = box.querySelector('[role="status"]'); let at = -1, more = [], asked = false, shown = [], full = '';
   const rows = () => [...list.querySelectorAll('[role="option"]')], win = modal(box, { button });
@@ -52,7 +55,7 @@ export function search(button, groups, slug, go) {
     more = files.flat(); if (input.value.trim()) draw(); if (!more.length) asked = false;
   };
   // Names that start with it come first, then names that hold it, then other words for the same thing
-  const components = q => all.map(c => {
+  const components = (q, from = all) => from.map(c => {
     const name = c.name.toLowerCase(), other = c.also.find(w => w.toLowerCase().startsWith(q)) || c.also.find(w => split(w).some(x => x.startsWith(q)));
     return { ...c, other: !q || name.includes(q) ? '' : other, rank: !q || name.startsWith(q) ? 0 : split(name).some(w => w.startsWith(q)) ? 1 : name.includes(q) ? 2 : other ? 3 : 9 };
   }).filter(c => c.rank < 9).sort((a, b) => a.rank - b.rank);
@@ -63,13 +66,15 @@ export function search(button, groups, slug, go) {
     return here.some(Boolean) && q.every((w, i) => here[i] || has(of, w)) ? here.every(Boolean) ? 2 : 3 : 9;
   };
   const find = typed => {
-    const q = typed.toLowerCase(), kinds = { Components: components(q) }; if (!typed) return kinds;
+    const q = typed.toLowerCase(), kinds = { Components: components(q) }; if (!typed) return { Pages: [...starts, ...kinds.Components] };
+    const ranked = list => list.map(x => ({ ...x, rank: inside(typed, x, x.find) })).filter(x => x.rank < 9).sort((a, b) => a.rank - b.rank);
+    kinds[START] = [...components(q, starts), ...ranked(parts)]; kinds.Tokens = ranked(tokens);
     for (const kind of ['Props', 'Behaviour', 'Keys']) kinds[kind] = more.filter(x => x.kind === kind).map(x => ({ ...x, rank: inside(typed, x, x.find) })).filter(x => x.rank < 9).sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
     // Every page has the same sections, so they show only with a component's name
     const words = split(typed); kinds.Sections = all.flatMap(c => SECTIONS.map(([find, part, extra]) => ({ name: c.name, find, part, plain: true, rank: inside(typed, c, find, extra) }))).filter(x => x.rank === 3 || x.rank === 2 && words.some(w => split(x.name).some(n => n.startsWith(w)))).filter(x => words.some(w => split(x.name).some(n => n.startsWith(w))));
     return kinds;
   };
-  const row = (x, i) => `<div class="crumb-list-row" role="option" id="finder-${i}" data-name="${x.name}"${x.find ? ` data-find="${safe(x.find)}"` : ''}><span>${x.kind === 'Props' ? `<code>${safe(x.find)}</code>` : safe(x.find || x.name)}${x.other ? `<i>${x.other}</i>` : ''}</span><small>${x.find ? x.name : x.group}</small></div>`;
+  const row = (x, i) => `<div class="crumb-list-row" role="option" id="finder-${i}" data-name="${x.name}"${x.find ? ` data-find="${safe(x.find)}"` : ''}><span>${x.kind === 'Props' || x.kind === 'Tokens' ? `<code>${safe(x.find)}</code>` : safe(x.find || x.name)}${x.other ? `<i>${x.other}</i>` : ''}</span><small>${x.find ? x.name : x.group}</small></div>`;
   const MARK = '<span class="crumb-list-mark" aria-hidden="true"></span>';
   const draw = () => {
     const typed = input.value.trim(), kinds = Object.entries(find(typed)).filter(([, l]) => l.length); shown = [];

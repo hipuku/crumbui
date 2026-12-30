@@ -1,0 +1,21 @@
+/* Drawer. A panel from the side of the screen. Needs tokens.css, button.css and dialog.css, which has the parts inside. */
+.crumb-drawer {
+  --gap:var(--crumb-space-8); --pull:0px;                                                /* --pull is how far it's been dragged down */
+  width:calc(8 * var(--crumb-space-48)); max-width:calc(100vw - 2 * var(--gap)); height:calc(100dvh - 2 * var(--gap)); max-height:none; margin:var(--gap) var(--gap) var(--gap) auto;
+  opacity:1; scale:1; translate:calc(100% + 2 * var(--gap)) 0; transition:translate var(--crumb-time-move) var(--crumb-ease-out), visibility 0s linear var(--crumb-time-move);
+}
+.crumb-drawer[data-size="large"] { width:calc(12 * var(--crumb-space-48)); }
+.crumb-drawer[data-side="left"] { margin-inline:var(--gap) auto; margin-left:var(--gap); margin-right:auto; translate:calc(-100% - 2 * var(--gap)) 0; }
+.crumb-drawer[data-side="bottom"] { width:calc(12 * var(--crumb-space-48)); height:fit-content; max-height:calc(100dvh - var(--crumb-space-48)); margin:auto auto var(--gap); translate:0 calc(100% + 2 * var(--gap)); touch-action:pan-y; }
+.crumb-drawer[data-open] { translate:0 var(--pull); transition:translate var(--crumb-time-settle) var(--crumb-ease-out); }
+.crumb-drawer[data-drag] { transition:none; }
+/* The buttons stay at the bottom, even when there's little above them */
+.crumb-drawer .crumb-dialog-form > :last-child { margin-top:auto; } .crumb-drawer .crumb-dialog-form > .crumb-dialog-content:last-child { margin-top:0; }
+
+/* From the bottom: a handle to drag it away with */
+.crumb-drawer-handle { display:none; } .crumb-drawer[data-side="bottom"] .crumb-drawer-handle { display:grid; place-items:center; position:absolute; z-index:1; top:0; inset-inline:0; height:var(--crumb-space-24); touch-action:none; cursor:grab; }
+.crumb-drawer-handle::before { content:""; width:var(--crumb-space-32); height:var(--crumb-space-4); border-radius:var(--crumb-radius-round); background:var(--crumb-color-line-field); opacity:.5; transition:opacity var(--crumb-time-quick) linear; }
+.crumb-drawer[data-drag] .crumb-drawer-handle { cursor:grabbing; } .crumb-drawer[data-drag] .crumb-drawer-handle::before { opacity:1; }
+.crumb-drawer[data-side="bottom"] .crumb-dialog-head { padding-top:var(--crumb-space-32); touch-action:none; } .crumb-drawer[data-side="bottom"] .crumb-dialog-close { top:calc(var(--crumb-space-32) - var(--crumb-space-8)); }
+
+@media (prefers-reduced-motion:reduce) { .crumb-drawer, .crumb-drawer[data-side] { opacity:0; translate:0 0; transition:opacity var(--crumb-time-swap) linear; } .crumb-drawer[data-open] { opacity:1; translate:0 var(--pull); } }

@@ -1,0 +1,25 @@
+/* Avatar. A person or a client, as a picture or initials. Always round. Works in any framework. Needs tokens.css. */
+.crumb-avatar {
+  --size:var(--crumb-height-control); --words:var(--crumb-text-label);
+  position:relative; display:inline-grid; place-items:center; flex:none; box-sizing:border-box; width:var(--size); height:var(--size); border-radius:var(--crumb-radius-round); overflow:hidden;
+  background:var(--crumb-color-fill); color:var(--crumb-color-ink); font:var(--words); vertical-align:middle; user-select:none; -webkit-user-select:none;
+}
+/* The same heights as the buttons beside it */
+.crumb-avatar[data-size="xsmall"] { --size:var(--crumb-height-label); } .crumb-avatar[data-size="small"] { --size:var(--crumb-height-small); } .crumb-avatar[data-size="large"] { --size:var(--crumb-height-large); --words:var(--crumb-text-strong); }
+.crumb-avatar[data-size="xsmall"] .crumb-avatar-letters { scale:.84; }
+.crumb-avatar-letters { line-height:1; letter-spacing:.02em; }
+/* The picture covers the initials once it has loaded. Until then, or if it fails, they stay */
+.crumb-avatar-picture { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:var(--crumb-color-surface); opacity:0; transition:opacity var(--crumb-time-move) linear; }
+.crumb-avatar-picture[data-ready] { opacity:1; }
+.crumb-avatar svg { width:50%; height:50%; fill:none; stroke:var(--crumb-color-muted); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+
+/* Several together, overlapping. The ring is the colour of what's behind them, and it's under the grey too, so the one below doesn't show through */
+.crumb-avatars { --ring:var(--crumb-color-surface); display:inline-flex; vertical-align:middle; padding:0; margin:0; list-style:none; } .crumb-avatars > * { display:flex; }
+.crumb-avatars > * + * { margin-inline-start:calc(-1 * var(--crumb-space-4)); } .crumb-avatars .crumb-avatar { background:linear-gradient(var(--crumb-color-fill), var(--crumb-color-fill)) var(--ring); box-shadow:0 0 0 2px var(--ring); }
+/* Little enough that the initials stay clear */
+.crumb-avatars[data-size="xsmall"] > * + * { margin-inline-start:calc(-1 * var(--crumb-space-2)); } .crumb-avatars[data-size="large"] > * + * { margin-inline-start:calc(-1 * var(--crumb-space-8)); }
+.crumb-avatar[data-more] { color:var(--crumb-color-muted); }
+
+@media (prefers-reduced-motion:reduce) { .crumb-avatar-picture { transition:none; } }
+@media (prefers-contrast:more) { .crumb-avatar { outline:1px solid var(--crumb-color-line-field); outline-offset:-1px; } }
+@media (forced-colors:active) { .crumb-avatar { outline:1px solid CanvasText; outline-offset:-1px; } }

@@ -1,0 +1,10 @@
+/* Divider. A hairline between things you read. Works in any framework, with no script. Needs tokens.css. */
+.crumb-divider { flex:none; box-sizing:border-box; width:100%; height:1px; margin:0; border:0; background:var(--crumb-color-line); }
+.crumb-divider[data-orientation="vertical"] { width:1px; height:auto; align-self:stretch; min-height:var(--crumb-space-16); }
+/* With a word in the middle, such as "or" or a date */
+.crumb-divider[data-label] { display:flex; align-items:center; gap:var(--crumb-space-12); height:auto; background:none; font:var(--crumb-text-caption); color:var(--crumb-color-muted); white-space:nowrap; }
+.crumb-divider[data-label]::before, .crumb-divider[data-label]::after { content:""; flex:1; min-width:var(--crumb-space-16); height:1px; background:var(--crumb-color-line); }
+.crumb-divider[data-label="start"]::before { display:none; }
+
+@media (prefers-contrast:more) { .crumb-divider { --crumb-color-line:var(--crumb-color-line-field); } }
+@media (forced-colors:active) { .crumb-divider:not([data-label]), .crumb-divider::before, .crumb-divider::after { background:CanvasText !important; } }

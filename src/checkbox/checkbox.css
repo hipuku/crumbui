@@ -1,0 +1,64 @@
+/* Checkbox. Works in any framework. Needs tokens.css and text-field.css, which holds the sizes, the description and the error.
+   One: .crumb-field.crumb-checkbox. Several: .crumb-checkbox inside .crumb-field.crumb-checkbox-group. */
+.crumb-checkbox, .crumb-checkbox-group { --box:var(--crumb-space-20); --gap:var(--crumb-space-12); }
+/* The box lines up with labels and fields. The row can only be seen on hover, so it reaches 12 past them */
+.crumb-checkbox { position:relative; min-width:0; margin-inline:calc(-1 * var(--pad)); } .crumb-checkbox:has(> .crumb-checkbox-row[data-hide-label]) { margin-inline:0; }
+/* The whole row can be pressed. It has the same height and corners as a field */
+.crumb-checkbox-row {
+  position:relative; display:flex; align-items:flex-start; gap:var(--gap); box-sizing:border-box; min-height:var(--h);
+  padding:calc((var(--h) - 1lh) / 2) var(--pad); border-radius:var(--r); font:var(--text); cursor:pointer;
+  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  transition:background-color var(--crumb-time-quick) linear;
+}
+/* The browser's own checkbox, over the box and see-through. It keeps the value, the focus and the keyboard */
+.crumb-checkbox-input { position:absolute; width:var(--box); height:var(--box); margin:0; margin-top:calc((1lh - var(--box)) / 2); opacity:0; cursor:inherit; }
+.crumb-checkbox-box { position:relative; flex:none; display:grid; place-items:center; width:var(--box); height:var(--box); margin-top:calc((1lh - var(--box)) / 2); border-radius:var(--crumb-radius-box); background:var(--fill); box-shadow:inset 0 0 0 1px var(--edge); color:var(--crumb-color-on-ink); transition:background-color var(--crumb-time-quick) linear, box-shadow var(--crumb-time-quick) linear; pointer-events:none; }
+.crumb-checkbox-words { display:grid; gap:var(--crumb-space-2); min-width:0; overflow-wrap:anywhere; text-wrap:pretty; } .crumb-checkbox-words a { color:inherit; }
+.crumb-checkbox-description { font:var(--crumb-text-small); color:var(--crumb-color-muted); }
+/* Without visible words, only the box is left */
+.crumb-checkbox-row[data-hide-label] { width:var(--box); min-height:0; padding:0; } .crumb-checkbox-row[data-hide-label] .crumb-checkbox-words { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* Hover and press: the row, because all of it can be pressed */
+@media (hover:hover) and (pointer:fine) { .crumb-checkbox-row:hover:not(:has(:disabled), [data-hide-label]) { background:var(--crumb-color-row-hover); } }
+.crumb-checkbox[data-look="hover"] .crumb-checkbox-row { background:var(--crumb-color-row-hover); }
+.crumb-checkbox-row:active:not(:has(:disabled, a:active), [data-hide-label]), .crumb-checkbox[data-look="press"] .crumb-checkbox-row { background:var(--crumb-color-ghost-hover); }
+.crumb-checkbox-input:focus-visible + .crumb-checkbox-box, .crumb-checkbox[data-look="focus"] .crumb-checkbox-box { outline:2px solid var(--crumb-color-focus); outline-offset:2px; }
+
+/* Ticking: the blue grows from the middle, then the tick draws */
+.crumb-checkbox-box::before { content:""; position:absolute; inset:0; border-radius:inherit; background:var(--crumb-color-blue); opacity:0; scale:.6; transition:opacity var(--crumb-time-quick) linear, scale 0s linear var(--crumb-time-quick); }
+.crumb-checkbox-box svg { position:relative; width:calc(var(--box) - var(--crumb-space-4)); height:calc(var(--box) - var(--crumb-space-4)); fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.crumb-checkbox-box path { stroke-dasharray:100 100; stroke-dashoffset:100; opacity:0; transition:opacity var(--crumb-time-press) linear, stroke-dashoffset 0s linear var(--crumb-time-press); }
+.crumb-checkbox-input:is(:checked, :indeterminate) + .crumb-checkbox-box::before { opacity:1; scale:1; transition:opacity var(--crumb-time-press) linear, scale var(--crumb-time-move) var(--crumb-ease-settle); transition-delay:var(--wait, 0s); }
+.crumb-checkbox-input:checked:not(:indeterminate) + .crumb-checkbox-box .crumb-checkbox-tick, .crumb-checkbox-input:indeterminate + .crumb-checkbox-box .crumb-checkbox-line { opacity:1; stroke-dashoffset:0; transition:opacity 1ms linear, stroke-dashoffset var(--crumb-time-move) var(--crumb-ease-out); transition-delay:calc(var(--crumb-time-press) / 2 + var(--wait, 0s)); }
+/* The edge is only for an empty box. The blue shows by itself. In Radio, :indeterminate means nothing is chosen, so it keeps its edge */
+.crumb-checkbox-input:checked + .crumb-checkbox-box, .crumb-checkbox:not(.crumb-radio) .crumb-checkbox-input:indeterminate + .crumb-checkbox-box, .crumb-checkbox-input:disabled + .crumb-checkbox-box.crumb-checkbox-box { box-shadow:inset 0 0 0 1px transparent; }
+/* Partly ticked: the tick flattens into a line. Browsers that can't move a shape draw the line instead */
+@supports (d:path("M0 0")) {
+  .crumb-checkbox-line { display:none; }
+  .crumb-checkbox-tick { d:path("M3.5 8.5 L6.5 11.5 L12.5 5"); }
+  .crumb-checkbox-input:indeterminate + .crumb-checkbox-box .crumb-checkbox-tick { d:path("M4 8 L8 8 L12 8"); opacity:1; stroke-dashoffset:0; }
+  .crumb-checkbox-input:is(:checked, :indeterminate) + .crumb-checkbox-box .crumb-checkbox-tick.crumb-checkbox-tick { transition:opacity 1ms linear, stroke-dashoffset var(--crumb-time-move) var(--crumb-ease-out), d var(--crumb-time-swap) var(--crumb-ease-out); transition-delay:calc(var(--crumb-time-press) / 2 + var(--wait, 0s)), calc(var(--crumb-time-press) / 2 + var(--wait, 0s)), 0s; }
+}
+
+/* A group: its name, the rows, then the description or the error */
+.crumb-checkbox-group { margin:0; padding:0; border:0; } .crumb-checkbox-group > legend { width:100%; box-sizing:border-box; margin-bottom:var(--crumb-space-4); }
+/* The group's description, between its name and the options */
+.crumb-checkbox-group > legend:has(+ .crumb-group-description) { margin-bottom:var(--crumb-space-2); } .crumb-group-description { margin:0 0 var(--crumb-space-4); font:var(--crumb-text-small); color:var(--crumb-color-muted); text-wrap:pretty; overflow-wrap:anywhere; } .crumb-checkbox-group:disabled > .crumb-group-description { color:var(--crumb-color-disabled-text); }
+/* Under a Select all, the rows line up with its words */
+.crumb-checkbox[data-all] ~ .crumb-checkbox .crumb-checkbox-row { padding-inline-start:calc(var(--pad) + var(--box) + var(--gap)); }
+/* One checkbox: the error lines up with the words */
+.crumb-checkbox > .crumb-field-note > span > span { padding:0 var(--pad) var(--crumb-space-8) calc(var(--pad) + var(--box) + var(--gap)); }
+[dir="rtl"] .crumb-checkbox > .crumb-field-note > span > span { padding:0 calc(var(--pad) + var(--box) + var(--gap)) var(--crumb-space-8) var(--pad); }
+
+/* Disabled */
+.crumb-checkbox-row:has(:disabled) { color:var(--crumb-color-disabled-text); cursor:default; } .crumb-checkbox-row:has(:disabled) .crumb-checkbox-description { color:inherit; } .crumb-checkbox-group:disabled > legend { color:var(--crumb-color-disabled-text); }
+.crumb-checkbox-input:disabled + .crumb-checkbox-box { background:var(--crumb-color-disabled-bg); color:var(--crumb-color-disabled-text); } .crumb-checkbox-input:disabled + .crumb-checkbox-box::before { background:none; }
+
+/* Reduced motion: fades only */
+@media (prefers-reduced-motion:reduce) {
+  .crumb-checkbox-box::before { scale:1; } .crumb-checkbox-input:is(:checked, :indeterminate) + .crumb-checkbox-box::before { transition:opacity var(--crumb-time-quick) linear; }
+  .crumb-checkbox-box path, .crumb-checkbox-input:is(:checked, :indeterminate) + .crumb-checkbox-box path.crumb-checkbox-tick.crumb-checkbox-tick, .crumb-checkbox-input:indeterminate + .crumb-checkbox-box .crumb-checkbox-line { stroke-dashoffset:0; transition:opacity var(--crumb-time-quick) linear; }
+}
+/* More contrast: Text field's darker edge, and one on disabled boxes too */
+@media (prefers-contrast:more) { .crumb-checkbox-input:disabled + .crumb-checkbox-box.crumb-checkbox-box { box-shadow:inset 0 0 0 1px var(--crumb-color-line-field); } }
+@media (forced-colors:active) { .crumb-checkbox-box { outline:1px solid FieldText; outline-offset:-1px; } .crumb-checkbox-input:is(:checked, :indeterminate) + .crumb-checkbox-box { forced-color-adjust:none; color:HighlightText; background:Highlight; } .crumb-checkbox-box::before { background:none !important; } .crumb-checkbox-input:focus-visible + .crumb-checkbox-box { outline:2px solid Highlight; outline-offset:2px; } }

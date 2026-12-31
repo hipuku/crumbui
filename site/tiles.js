@@ -111,6 +111,7 @@ export const componentTiles = (names, slug) => names.map(name => {
   if (name === 'Pagination') p.api = pagination(p.querySelector('.crumb-pages'), { page: 1, pageCount: 3 });
   if (name === 'Slider') [p.slider] = [...p.querySelectorAll('.crumb-slider')].map(n => slider(n));
   if (name === 'Side navigation') { p.shape = l => { const m = p.querySelector('.crumb-nav-mark'); m.style.setProperty('--y', `${l.closest('li').offsetTop + (l.closest('li').offsetParent === m.offsetParent ? 0 : l.closest('ul').offsetTop)}px`); m.dataset.on = ''; }; requestAnimationFrame(() => p.shape(p.querySelector('.crumb-nav-link'))); }
+  if (name === 'Table') p.querySelector('thead input').indeterminate = true;   // some rows are selected, not all. Only a script can set it
   if (name === 'Tabs') requestAnimationFrame(() => underline(p.querySelector('.crumb-tabs-row'), true));
   live(t, act);
   return t;

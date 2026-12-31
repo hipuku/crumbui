@@ -25,7 +25,8 @@ const PAGES = [
   { name: 'Brand', list: [['Add a colour for charts', 'Ana Silva', 'Open', 'Today'], ['Make the green a bit darker', 'Tom Reid', 'Waiting', 'Yesterday'], ['Leave more space around titles', 'Jo Lee', 'Overdue', '20 Dec'], ['Use one style of icons', 'Sam Okafor', 'Decided', '19 Dec'], ['Choose two fonts, not three', 'Ana Silva', 'Decided', '18 Dec'], ['Drop the shadows in print', 'Jo Lee', 'Decided', '17 Dec'], ['Write the name in full', 'Tom Reid', 'Decided', '16 Dec']],
     more: [['Charts, page 6', '9 January', [['Ana Silva', 'The charts need a colour of their own.', '14:03'], ['Tom Reid', 'Can they use the purple? Nothing else does.', '14:08'], ['Ana Silva', 'Only if it’s easy to tell from the blue.', '14:15'], ['Jo Lee', 'I put them side by side, and they’re easy to tell apart.', '14:31'], ['Ana Silva', 'What do we call it?', '14:32']]]] },
 ];
-const TURNS = [{ row: 0, note: 'Use primary. It works on both.', size: 40, answer: 0, at: [3, 2] }, { row: 1, note: 'Yes. I’ll move them today.', size: 28, answer: 1, at: [1, 4] }], BRAND = { row: 0, note: 'Let’s call it accent.', size: 28, answer: 0, at: [1, 2] };
+// `size` is what the title is dragged to. It starts at 24, goes up to 32, and back down before it starts again
+const TURNS = [{ row: 0, note: 'Use primary. It works on both.', size: 32, answer: 0, at: [3, 2] }, { row: 1, note: 'Yes. I’ll move them today.', size: 24, answer: 1, at: [1, 4] }], BRAND = { row: 0, note: 'Let’s call it accent.', size: 24, answer: 0, at: [1, 2] };
 const ANSWERS = ['Agree', 'Agree with changes', 'Say no'], DOWN = '<svg class="crumb-menu-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.500 6.500 3.500 3.500 3.500-3.500"/></svg>';
 // A client's colours, from the kit's code colours: [colour, its name, the name of its token]
 const COLOURS = [['ink', 'Ink', 'text'], ['code-tag', 'Blue', 'primary'], ['code-keyword', 'Purple', 'accent'], ['code-value', 'Green', 'success'], ['code-quote', 'Teal', 'link']];
@@ -45,7 +46,7 @@ export function demo(run) {
     <section class="demo-card demo-list"><strong>Feedback</strong><div class="demo-tools">${part('filter', SG({ label: 'Show', list: ['All', 'Open', 'Decided'], on: 0, size: 'small' }))}${part('search', T({ label: 'Search', type: 'search', hint: 'Search feedback', size: 'small', hide: true }))}${part('sort', S({ label: 'Sort', list: ['Newest', 'Oldest'], value: 'Newest', size: 'small', hide: true }))}</div>
       ${part('table', `<div class="crumb-table-box"><table class="crumb-table" data-size="small"><caption>Feedback</caption><thead><tr><th scope="col">Feedback</th><th scope="col">From</th><th scope="col">Status</th><th scope="col" data-align="end">Date</th></tr></thead><tbody>${PAGES[0].list.map(([name, who, is, date]) => `<tr><th scope="row">${name}</th><td data-muted>${who}</td><td>${B(is, { variant: KIND[is] })}</td><td data-align="end" data-muted>${date}</td></tr>`).join('')}</tbody></table></div>`)}</section>
     <section class="demo-card demo-main"><div class="demo-title"><strong>Colours</strong>${part('view', SG({ label: 'View', list: ['Palette', 'Tokens'], on: 0, size: 'small' }))}</div>${part('colours', `<ul>${COLOURS.map(([c, name]) => `<li><i style="background:var(--crumb-color-${c})"></i><span>${name}</span></li>`).join('')}</ul>`)}</section>
-    <section class="demo-card demo-letters"><strong>Typography</strong>${part('type', '<p>Page<br>title</p>')}${part('size', L({ label: 'Heading size', value: 32, min: 16, max: 48, suffix: ' px' }))}</section>
+    <section class="demo-card demo-letters"><strong>Typography</strong>${part('type', '<p>Page<br>title</p>')}${part('size', L({ label: 'Heading size', value: 24, min: 16, max: 48, suffix: ' px' }))}</section>
     <section class="demo-card demo-talk"><div class="demo-title"><strong></strong>${part('status', B('Open', { variant: 'info' }))}</div>${part('meta', '<dl><dt>From</dt><dd></dd><dt>On</dt><dd></dd><dt>Reply by</dt><dd></dd></dl>')}${part('said', '<ul></ul>')}${part('write', A({ label: 'Reply', hide: true, hint: 'Write a reply', rows: 2 }))}<div class="demo-end">${part('send', button('Reply'))}${part('done', `<button type="button" class="crumb-button" data-variant="primary"><span class="crumb-button-label">Decide${DOWN}</span></button>${OM(ANSWERS.map(t => ({ t }))).replace('Pages in between', 'Decide').replace(' data-open', '')}`)}</div></section>
     ${part('toast', '')}
   </div>`;
@@ -83,7 +84,7 @@ export function demo(run) {
     Promise.all([...list.children].map((x, i) => x.animate([{}, { transform: `translateY(${-to}px)`, opacity: i < n ? 0 : 1 }], { duration: 320 * slow(), easing: 'cubic-bezier(.2,.8,.2,1)' }).finished)).then(trim, trim);
   };
   let gone; const toast = (title, description) => { const t = el('div', 'demo-toast', TO({ title, description })); at('toast').replaceChildren(t); clearTimeout(gone); gone = setTimeout(() => { t.dataset.out = ''; setTimeout(() => t.remove(), 200 * slow()); }, 3000 * slow()); };
-  const begin = () => { hold(-1); show(0); visit(0); resize(32); };
+  const begin = () => { hold(-1); show(0); visit(0); resize(24); };
   begin();
 
 

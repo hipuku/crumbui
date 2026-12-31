@@ -69,7 +69,7 @@ export function journey() {
   const show = el('div', 'show', `<div class="show-top">${SLIDES.map(([, title, text], i) => `<article class="show-words" id="feature-${i + 1}"><h3>${words(title)}</h3><p>${text}</p></article>`).join('')}</div>
     <div class="show-pane" inert><div class="show-other"></div>${SLIDES.map(([, , , picture]) => `<div class="show-picture"><div class="show-row">${picture}</div></div>`).join('')}<div class="demo-pointer show-pointer">${POINTER}</div></div>
     <div class="show-nav"><ol>${SLIDES.map(([name], i) => `<li><button type="button" class="show-step" aria-controls="feature-${i + 1}"><span class="show-bar"><i></i></span><span><b>${i + 1}</b> <span class="show-name">${name}</span></span></button></li>`).join('')}</ol>${button('Pause', { variant: 'ghost', icon: svg(PAUSE) })}</div>`);
-  box.append(show);
+  show.dataset.first = ''; box.append(show);
   const $ = s => show.querySelector(s), all = s => [...show.querySelectorAll(s)];
   const pane = $('.show-pane'), other = $('.show-other'), pointer = $('.show-pointer'), pictures = all('.show-picture'), labels = all('.show-words'), steps = all('.show-step'), bars = all('.show-bar i'), toggle = $('.show-nav > .crumb-button');
   const faces = pictures.map(p => p.querySelector('.show-slot > .crumb-button')), pieces = pictures.map(p => [...p.querySelectorAll('.show-middle > *, .show-col:not(.show-middle) > *')].sort((a, b) => b.matches('.show-slot') - a.matches('.show-slot')));
@@ -142,16 +142,16 @@ export function journey() {
   const play = on => { playing = on; toggle.setAttribute('aria-label', on ? 'Pause' : 'Play'); toggle.firstChild.innerHTML = svg(on ? PAUSE : PLAY); };
 
   const settings = new MutationObserver(m => { if (!show.isConnected) return finish(); if (m.some(x => x.attributeName === 'data-theme')) { values(); for (const n of SHOWN) if (inside(1, `[data-token="${n}"]`).hasAttribute('data-changed')) token(n, true); if (at === 2) flip(other.hasAttribute('data-on')); } if (m.some(x => x.attributeName === 'data-calm') && gsap) { if (calm()) play(false); still(); wind(); } });
-  const watch = new IntersectionObserver(([e]) => { const first = e.isIntersecting && !show.dataset.on; seen = e.isIntersecting; if (first && gsap) begin(); run(); }, { threshold: .5 }), gone = () => { if (!show.isConnected) finish(); };
+  const watch = new IntersectionObserver(l => { const e = l.at(-1); seen = e.intersectionRatio >= .5; if (e.intersectionRatio >= .25 && !show.hasAttribute('data-on')) begin(e.boundingClientRect.top < 0); run(); }, { threshold: [.25, .5] }), gone = () => { if (!show.isConnected) finish(); };
   function finish() { waits.forEach(clearTimeout); time?.kill(); clock?.kill(); settings.disconnect(); watch.disconnect(); document.removeEventListener('visibilitychange', run); removeEventListener('pagechange', gone); }
-  // The first slide builds itself when someone gets to it
-  function begin() { show.dataset.on = ''; if (calm()) play(false); still(); go(0); }
+  // The first slide builds itself when someone gets to it. If they come from below, it's already built
+  function begin(built) { show.dataset.on = ''; if (calm()) play(false); still(); if (built && !calm()) { mark(); wind(); perform(0, true); } else { go(0); if (!calm()) time.seek(.29, false); } delete show.dataset.first; }
   requestAnimationFrame(() => {
     if (!show.isConnected) return; values(); const twin = pictures[2].firstChild.cloneNode(true); twin.querySelectorAll('[id], [for], [aria-labelledby], [aria-describedby]').forEach(n => { for (const a of ['id', 'for', 'aria-labelledby', 'aria-describedby']) n.removeAttribute(a); }); other.append(twin);
     settings.observe(document.documentElement, { attributes: true, attributeFilter: ['data-calm', 'data-theme'] }); document.addEventListener('visibilitychange', run); addEventListener('pagechange', gone); mark();
-    import('gsap').then(a => { if (!show.isConnected) return; gsap = a.gsap; watch.observe(pane); }).catch(() => {});
+    import('gsap').then(a => { if (!show.isConnected) return; gsap = a.gsap; watch.observe(pane); }).catch(() => { delete show.dataset.first; });
   });
-  steps.forEach((b, i) => { b.onclick = () => { if (!gsap) return; show.dataset.on = ''; play(false); go(i); }; });
+  steps.forEach((b, i) => { b.onclick = () => { if (!gsap) return; show.dataset.on = ''; delete show.dataset.first; play(false); go(i); }; });
   toggle.onclick = () => { if (!gsap) return; play(!playing); if (playing) wind(); else clock?.pause(); };
   return box;
 }

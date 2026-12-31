@@ -243,6 +243,31 @@ for (const width of [1300, 390]) test(`the homepage’s tiles fill their grid at
   expect(found.cut).toEqual([]);
 });
 
+test('each section comes in once, and stays there on the way back up', async ({ page }) => {
+  const problems = await open(page, '');
+  await page.waitForTimeout(1000);
+  // Follows how visible each thing is, while someone scrolls down, up and down again
+  const found = await page.evaluate(async () => {
+    const all = [...document.querySelectorAll('#start > h2, #start .home-tile, .show-pane, .show-nav, .home-head, #components .home-tile')], was = new Map(), again = new Set(), frame = () => new Promise(requestAnimationFrame);
+    const look = () => all.forEach(n => { const r = n.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0) return; const now = +getComputedStyle(n).opacity; if (now < (was.get(n) ?? 0) - .02) again.add(n.className); was.set(n, now); });
+    const end = document.documentElement.scrollHeight - innerHeight, go = async (from, to) => { for (let q = 0; q <= 1; q += .008) { scrollTo(0, from + (to - from) * q); await frame(); look(); } for (let i = 0; i < 70; i++) { await frame(); look(); } };
+    await go(0, end); await go(end, 0); await go(0, end);
+    return { again: [...again], hidden: all.filter(n => was.get(n) !== 1).length, left: document.querySelectorAll('[data-enter]').length };
+  });
+  expect(found).toEqual({ again: [], hidden: 0, left: 0 });
+  // The first feature builds itself once. Coming back to it doesn't start it over
+  const starts = await page.evaluate(async () => {
+    const title = document.querySelector('.show-word > span'), pane = document.querySelector('.show-pane'), wait = ms => new Promise(r => setTimeout(r, ms)), at = n => scrollTo(0, scrollY + pane.getBoundingClientRect().top - n);
+    document.querySelector('.show-step').click(); await wait(1500); let moved = 0; const watch = new MutationObserver(() => { moved++; }); watch.observe(title, { attributes: true, attributeFilter: ['style'] });
+    at(innerHeight + 200); await wait(300); at(200); await wait(700); return moved;
+  });
+  expect(starts).toBe(0);
+  // After a refresh at the end of the page, what's above is there already
+  await page.evaluate(() => scrollTo(0, document.querySelector('#components').offsetTop + 900)); await page.waitForTimeout(400); await page.reload(); await page.waitForTimeout(1200);
+  await expect(page.locator('#start [data-enter]')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
 // Scrolls like a person does, until the part is that far from the top of the window
 const scrollToPart = async (page, selector, top) => {
   await page.mouse.move(640, 400);
@@ -296,6 +321,8 @@ test('with reduced motion the features only change when a number is pressed', as
 test('the components show as a list, and it’s remembered', async ({ page }) => {
   await open(page, '');
   await expect(page.locator('.home-list')).toBeHidden();
+  // It comes in when someone gets to it, so the click waits until it's still
+  const head = page.locator('.home-head'); await head.scrollIntoViewIfNeeded(); await expect(head).not.toHaveAttribute('data-enter'); await head.evaluate(n => Promise.all(n.getAnimations().map(a => a.finished)));
   await page.locator('.home-head input[value="list"]').check({ force: true });
   await expect(page.locator('.masonry')).toBeHidden();
   const rows = page.locator('.home-list a');

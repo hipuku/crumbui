@@ -11,6 +11,8 @@ test.skip(({ browserName }) => browserName !== 'chromium');
 for (const theme of ['light', 'dark']) for (const slug of ['', 'installation', 'tokens', 'accessibility', 'ai-agents', ...slugs]) test(`${slug || 'homepage'}, ${theme}`, async ({ page }) => {
   await page.addInitScript(t => localStorage.setItem('theme', t), theme);
   await open(page, slug);
+  // On the homepage, each section is hidden until someone gets to it
+  if (!slug) { await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 400) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } }); await expect(page.locator('[data-enter]')).toHaveCount(0); }
   await page.waitForTimeout(500);
   for (const frame of page.frames()) await frame.evaluate(axe);
   const found = await page.evaluate(async () => (await window.axe.run(document)).violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).slice(0, 3).join(', ')}`));

@@ -1,5 +1,5 @@
 // The homepage: what the kit is, a screen made with it, a tile for every guide, the features, then a tile for every component
-import { el } from './site.js';
+import { el, slow } from './site.js';
 import { headline } from './headline.js';
 import { demo } from './demo.js';
 import { journey } from './journey.js';
@@ -20,10 +20,17 @@ function views(s, rows) {
   head.addEventListener('change', e => { set(e.target.value); try { localStorage.setItem('components', e.target.value); } catch {} }); return s;
 }
 
-/** Tiles rise as they come onto the screen, a row at a time */
+/** Each thing rises once, the first time it comes onto the screen from below. Until then it's hidden, so it isn't seen twice. What's already been passed, such as after a refresh further down, is just there */
 function rise(list) {
-  const watch = new IntersectionObserver(found => { found.filter(e => e.isIntersecting).forEach((e, i) => { e.target.style.setProperty('--i', i % 4); e.target.dataset.in = ''; watch.unobserve(e.target); }); }, { rootMargin: '0px 0px -5% 0px' });
-  list.forEach(t => watch.observe(t));
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, from = calm ? { opacity: 0 } : { opacity: 0, translate: '0 24px' };
+  const watch = new IntersectionObserver(found => {
+    const now = found.filter(e => e.isIntersecting); now.forEach(({ target: n }) => { watch.unobserve(n); delete n.dataset.enter; });
+    now.filter(e => e.boundingClientRect.top >= 0).forEach(({ target: n }, i) => {
+      // Safari can show the first frame again as an animation ends, so it holds the last one, and lets go after that
+      const a = n.animate([from, { opacity: 1, ...(!calm && { translate: '0 0' }) }], { duration: 640 * slow(), delay: i % 4 * 80 * slow(), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }); a.finished.then(() => a.cancel(), () => {});
+    });
+  }, { rootMargin: '100000px 0px -5% 0px' });
+  list.forEach(n => { n.dataset.enter = ''; watch.observe(n); });
 }
 
 /** `groups` is { Actions: ['Button', …] }, and `slug` makes an address from a name */
@@ -31,6 +38,8 @@ export function home(groups, slug) {
   const names = Object.values(groups).flat().sort(), all = componentTiles(names, slug), start = guideTiles(guides);
   const top = el('div', 'hero', `<p class="lead">Light and dark themes, keyboard support, and docs that AI agents can read.</p><div class="row">${open('Get started', '/installation', 'primary')}${open('See the components', '/#components')}</div>`);
   top.prepend(headline());
-  const run = el('section', 'hero-run'); run.append(top); demo(run); rise([...start, ...all]);
-  return [run, tiles('start', 'Getting started', 'start-tiles', start), journey(), views(tiles('components', 'Components', 'home-tiles masonry', all), componentList(names, slug))];
+  const run = el('section', 'hero-run'); run.append(top); demo(run);
+  const parts = [run, tiles('start', 'Getting started', 'start-tiles', start), journey(), views(tiles('components', 'Components', 'home-tiles masonry', all), componentList(names, slug))];
+  rise(parts.flatMap(s => [...s.querySelectorAll(':scope > h2, .home-tile, .show-pane, .show-nav, .home-head')]));
+  return parts;
 }

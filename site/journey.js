@@ -18,7 +18,7 @@ import { TO } from './pages/toast.js';
 import { POINTER } from './demo.js';
 import { slider } from '../src/slider/slider-html.js';
 
-const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches, HOLD = [6.5, 6.5, 6.5, 6.5, 7, 8.5];   // seconds for each slide
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches, HOLD = [6.5, 6.5, 6.5, 6.5, 0, 8.5];   // seconds for each slide. The tests take longer when more of the form shows
 const STATUS = '<span class="crumb-button-status" aria-hidden="true"><svg viewBox="0 0 16 16"><circle class="crumb-button-ring" cx="8" cy="8" r="6" pathLength="100"/><circle class="crumb-button-close" cx="8" cy="8" r="6" pathLength="100"/><path class="crumb-button-tick" d="M3.5 8.5 6.5 11.5 12.5 5" pathLength="100"/></svg></span>';
 const SEND = `<span class="crumb-button" data-size="large" data-variant="primary"><span class="crumb-button-label">Send feedback</span>${STATUS}</span>`, SLOT = `<span class="show-slot">${SEND}</span>`;
 const line = (...parts) => `<span><span>${parts.join('')}</span></span>`, key = w => `<span class="t-key">${w}</span>`, str = w => `<span class="t-str">${w}</span>`;
@@ -38,7 +38,7 @@ const HTML = `&lt;${tag('button')} ${attr('class')}=${str('"crumb-button"')}\n  
 const FORM = [['Text field', 'text-field'], ['Combobox', 'combobox'], ['Select', 'select'], ['Checkbox', 'checkbox'], ['Button', 'button']], TESTS = ['Automatic checks', 'Contrast of the words', 'Size to press', 'Keyboard', 'Browsers'];
 const resultsOf = slug => { const { problems, rules, text, press } = measured[slug], low = Math.min(...text); return [[`${problems || 'No'} problems, ${rules} rules`, !problems], [`${(Math.floor(low * 10) / 10).toFixed(1)} to 1`, low >= 4.5], [`${press[0]} by ${press[1]} px`, Math.min(...press) >= 24], ['Tab reaches it', true], ['Chrome, Firefox and Safari engines', true]]; };
 const verdict = ok => ok ? B('Passes', { variant: 'success' }) : B('Below', { variant: 'warning' });
-const results = `<strong class="show-name-of show-swap" data-tested><span>${FORM[0][0]}</span></strong><div class="crumb-table-box"><table class="crumb-table"><caption>What was tested</caption><thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col"></th></tr></thead><tbody>${resultsOf(FORM[0][1]).map(([result, ok], i) => `<tr><th scope="row">${TESTS[i]}</th><td><span class="show-swap"><span>${result}</span></span></td><td>${verdict(ok)}</td></tr>`).join('')}</tbody></table></div>`;
+const results = `<strong class="show-name-of show-swap" data-tested><span>${FORM[0][0]}</span></strong><div class="crumb-table-box"><table class="crumb-table"><caption>What was tested</caption><thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col"></th></tr></thead><tbody>${resultsOf(FORM[0][1]).map(([result, ok], i) => `<tr><th scope="row">${TESTS[i]}</th><td><span class="show-swap"><span>${result}</span></span></td><td><span class="show-swap">${verdict(ok)}</span></td></tr>`).join('')}</tbody></table></div>`;
 // The chat in the last slide
 const ASK = 'Add a button that sends the feedback', UP = svg('<path d="M8 13V3.500M4 7.500l4-4 4 4"/>'), SPIN = '<span class="crumb-spinner"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="crumb-spinner-ring" cx="8" cy="8" r="6" pathLength="100"/></svg></span>';
 const chat = `<div class="show-chat"><div class="show-chat-head"><strong>Coding agent</strong><span>Rules from ${B('AGENTS.md')}</span></div><div class="show-log"><p data-say="ask">${ASK}</p><p data-say="wait">${SPIN}Reading the page about Button</p><div data-say="answer"><p>This uses the Button from Crumb UI.</p><pre class="guide-code show-code">${IMPORT}${line(TAG)}</pre></div></div><div class="show-write">${T({ label: 'Message', hide: true, value: '' })}${button('Send', { variant: 'primary', icon: UP })}</div></div>`;
@@ -92,8 +92,6 @@ export function journey() {
   const hex = v => v.startsWith('rgb') ? '#' + v.match(/\d+/g).slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('').toUpperCase() : v;
   const resolve = v => { const css = getComputedStyle(pane), [, name] = v.match(/^var\((.+)\)$/) || []; return hex(name ? css.getPropertyValue(name).trim() : v); }, swatch = v => v.startsWith('#') ? `<i style="background:${v}"></i>` : '';
   const token = (n, on) => { for (const c of pictures[1].querySelectorAll('.show-result')) on ? c.style.setProperty(n, CHANGED[n]()) : c.style.removeProperty(n); inside(1, `[data-token="${n}"]`).toggleAttribute('data-changed', on); };
-  // The old words fade out while the new ones fade in, on the same spot
-  const swap = (n, words) => { const old = n.lastChild; if (old.textContent === words) return; const now = document.createElement('span'); now.textContent = words; n.append(now); if (calm()) { n.replaceChildren(now); return; } const time = { duration: 280 * slow(), easing: 'ease-in-out', fill: 'both' }; now.animate([{ opacity: 0 }, { opacity: 1 }], time); for (const x of [...n.children].slice(0, -1)) x.animate([{ opacity: 0 }], time).onfinish = () => x.remove(); };
   const values = () => { for (const n of SHOWN) { const row = inside(1, `[data-token="${n}"]`), was = resolve(`var(${n})`), now = resolve(CHANGED[n]()); row.querySelector('[data-old]').innerHTML = `${swatch(was)}<span>${was}</span>`; row.querySelector('[data-new]').innerHTML = `${swatch(now)}${now}`; } };
   // The other theme spreads out from the Button. The picture on it is a copy in that theme
   const flip = on => {
@@ -102,14 +100,27 @@ export function journey() {
   };
   // The parts of the form, each with its own results beside it. A phone only has some of them
   const stops = [...pictures[4].querySelectorAll('.crumb-field:not(fieldset), .crumb-checkbox:not(fieldset)'), faces[4]];
-  const results = k => { const [name, slug] = FORM[k], title = inside(4, '[data-tested]'); swap(title, name); resultsOf(slug).forEach(([words, ok], i) => { const [, cell, end] = pictures[4].querySelectorAll('tbody tr')[i].children, html = verdict(ok); swap(cell.firstChild, words); if (end.innerHTML !== html) end.innerHTML = html; }); };
+  // The results empty, and fill in again from the top, one row at a time. Without `run` they're just there
+  const rows = [...pictures[4].querySelectorAll('tbody tr')], cells = rows.map(r => [r.children[1].firstChild, r.children[2].firstChild]), quiet = n => n.getAnimations().forEach(a => a.cancel());
+  const enter = (n, from) => { quiet(n); n.style.opacity = ''; const a = n.animate([{ opacity: 0, ...from }, { opacity: 1, translate: '0 0', scale: 1 }], { duration: 320 * slow(), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }); a.finished.then(() => a.cancel(), () => {}); };
+  const results = (k, run) => {
+    const [name, slug] = FORM[k], title = inside(4, '[data-tested]').firstChild, now = resultsOf(slug), fill = i => { const [words, ok] = now[i]; cells[i][0].firstChild.textContent = words; const html = verdict(ok); if (cells[i][1].innerHTML !== html) cells[i][1].innerHTML = html; };
+    if (!run || calm()) { title.textContent = name; quiet(title); cells.forEach((c, i) => { fill(i); c.forEach(n => { quiet(n); n.style.opacity = ''; }); }); return; }
+    if (title.textContent !== name) { title.textContent = name; enter(title, { translate: '0 12px' }); }
+    cells.flat().forEach(n => { if (n.style.opacity !== '0') { quiet(n); n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120 * slow(), fill: 'forwards' }); } });
+    cells.forEach(([words, end], i) => after(220 + i * 110, () => { fill(i); enter(words, { translate: '0 8px' }); enter(end, { scale: .8 }); }));
+  };
+  // Before the first one is tested, there are no results yet
+  const empty = () => { results(Math.max(0, stops.findIndex(n => n.offsetParent))); if (!calm()) cells.flat().forEach(n => { n.style.opacity = 0; }); };
+  // The part that's being tested has the focus, and the others step back
+  const test = k => { stops.forEach((n, i) => { look(n, i === k ? 'focus' : ''); n.toggleAttribute('data-back', k !== undefined && i !== k); }); };
   const input = Object.assign(inside(5, '.show-write input'), { placeholder: 'Ask for a change' }), send = inside(5, '.show-write .crumb-button'), say = (part, on) => { const n = inside(5, `[data-say="${part}"]`); n.toggleAttribute('data-on', on); if (on) arrive(n); };
   const ACTS = [
     on => { codes.forEach(blank); if (on) codes.forEach(list => type(list, 500, 2600 / list.length)); },   // the Button is there first, then all four are written in the same time
     on => { SHOWN.forEach(n => token(n, false)); if (!on) return; SHOWN.forEach((n, i) => point(inside(1, `[data-token="${n}"] [data-old]`), 200 + i * 950, () => token(n, true))); after(4600, away); },
     on => on ? after(250, () => flip(true)) : flip(false),
     on => { const n = faces[3]; state(n); look(n); delete pictures[3].dataset.sent; files.forEach((_, i) => sent(i, 0)); if (!on) return; point(n, 100, () => look(n, 'press')); after(760, () => { look(n); state(n, 'loading'); }); files.forEach((_, i) => { after(900 + i * 120, () => sent(i, .5)); after(1500 + i * 200, () => sent(i, 1)); }); after(1500, away); after(2200, () => { state(n, 'done'); pictures[3].dataset.sent = ''; }); },
-    on => { stops.forEach(n => look(n)); results(0); if (on) stops.map((n, k) => [n, k]).filter(([n]) => n.offsetParent).forEach(([n, k], i) => after(300 + i * 1050, () => { stops.forEach(x => look(x)); look(n, 'focus'); results(k); })); },
+    on => { test(); empty(); if (on) stops.map((n, k) => [n, k]).filter(([n]) => n.offsetParent).forEach(([, k], i) => after(200 + i * 1500, () => { test(k); results(k, true); })); },
     on => {
       for (const p of ['ask', 'wait', 'answer']) say(p, false); blank(answer); input.value = ''; look(send); faces[5].toggleAttribute('data-wait', true); if (!on) return;
       [...ASK].forEach((_, k) => after(100 + k * 28, () => { input.value = ASK.slice(0, k + 1); })); point(send, 1200, () => look(send, 'press')); after(1860, () => { look(send); input.value = ''; say('ask', true); });
@@ -138,7 +149,7 @@ export function journey() {
   }
   // The bar over a number fills while its slide is on. When it's full, the next one comes
   const run = () => { const on = playing && seen && !document.hidden && !calm(); clock?.[on ? 'play' : 'pause'](); };
-  const wind = () => { clock?.kill(); gsap.set(bars, { scaleX: 0 }); if (!playing) { gsap.set(bars[at], { scaleX: 1 }); clock = null; return; } clock = gsap.fromTo(bars[at], { scaleX: 0 }, { scaleX: 1, duration: HOLD[at], ease: 'none', paused: true, onComplete: () => go((at + 1) % SLIDES.length) }).timeScale(1 / slow()); run(); };
+  const wind = () => { clock?.kill(); gsap.set(bars, { scaleX: 0 }); if (!playing) { gsap.set(bars[at], { scaleX: 1 }); clock = null; return; } clock = gsap.fromTo(bars[at], { scaleX: 0 }, { scaleX: 1, duration: HOLD[at] || 2 + 1.5 * stops.filter(n => n.offsetParent).length, ease: 'none', paused: true, onComplete: () => go((at + 1) % SLIDES.length) }).timeScale(1 / slow()); run(); };
   const play = on => { playing = on; toggle.setAttribute('aria-label', on ? 'Pause' : 'Play'); toggle.firstChild.innerHTML = svg(on ? PAUSE : PLAY); };
 
   const settings = new MutationObserver(m => { if (!show.isConnected) return finish(); if (m.some(x => x.attributeName === 'data-theme')) { values(); for (const n of SHOWN) if (inside(1, `[data-token="${n}"]`).hasAttribute('data-changed')) token(n, true); if (at === 2) flip(other.hasAttribute('data-on')); } if (m.some(x => x.attributeName === 'data-calm') && gsap) { if (calm()) play(false); still(); wind(); } });

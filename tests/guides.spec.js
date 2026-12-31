@@ -285,8 +285,9 @@ test('every feature shows what its Button does', async ({ page }) => {
   await to(1); await expect(page.locator('.show-tokens [data-changed]')).toHaveCount(4, { timeout: 8000 }); await expect(face(1)).toHaveCSS('border-radius', '22px');
   await to(2); await expect(page.locator('.show-other')).toBeVisible();
   await to(3); await expect(face(3)).toHaveAttribute('data-state', 'done', { timeout: 8000 }); await expect(page.locator('.show-toast')).toHaveCSS('opacity', '1');
-  // The results follow the focus
-  await to(4); const name = page.locator('[data-tested]'); await expect(name).toHaveText('Text field'); await expect(name).toHaveText('Select', { timeout: 8000 }); await expect(name).toHaveText('Button', { timeout: 8000 }); await expect(face(4)).toHaveAttribute('data-look', 'focus');
+  // The results follow the focus. They empty for each part, and fill in again from the top
+  await to(4); await page.waitForFunction(() => document.querySelector('[data-tested]').textContent === 'Combobox' && +getComputedStyle([...document.querySelectorAll('.show-two td:nth-child(3) > span')].at(-1)).opacity < .5); await expect(page.locator('.show-row [data-back]')).toHaveCount(4);
+  const name = page.locator('[data-tested]'); await expect(name).toHaveText('Select', { timeout: 8000 }); await expect(name).toHaveText('Button', { timeout: 8000 }); await expect(face(4)).toHaveAttribute('data-look', 'focus'); await expect(page.locator('.show-two td:nth-child(3) > span').last()).toHaveCSS('opacity', '1'); await expect(page.locator('.show-two .crumb-badge').first()).toHaveCSS('display', 'inline-flex');
   // Asked, answered with code, and there it is
   await to(5); await expect(page.locator('[data-say="ask"]')).toBeVisible({ timeout: 8000 }); await expect(page.locator('[data-say="answer"]')).toBeVisible({ timeout: 8000 }); await expect(face(5)).not.toHaveAttribute('data-wait', { timeout: 8000 });
   // Quick presses end up on the last one, and it starts from the beginning

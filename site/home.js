@@ -26,7 +26,7 @@ function rise(list) {
   const watch = new IntersectionObserver(found => {
     const now = found.filter(e => e.isIntersecting); now.forEach(({ target: n }) => { watch.unobserve(n); delete n.dataset.enter; });
     now.filter(e => e.boundingClientRect.top >= 0).forEach(({ target: n }, i) => {
-      // Safari can show the first frame again as an animation ends, so it holds the last one, and lets go after that
+      // WebKit 27.2 can show the first frame again as an animation ends (Safari 27.0 doesn't), so it holds the last one, and lets go after that
       const a = n.animate([from, { opacity: 1, ...(!calm && { translate: '0 0' }) }], { duration: 640 * slow(), delay: i % 4 * 80 * slow(), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }); a.finished.then(() => a.cancel(), () => {});
     });
   }, { rootMargin: '100000px 0px -5% 0px' });

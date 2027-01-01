@@ -14,9 +14,11 @@ const ARROWS = { previous: 'm9.500 4.500-3.500 3.500 3.500 3.500', next: 'm6.500
  *  @param {{ page?: number, pageCount: number, change?: (page: number) => void, labels?: Partial<typeof WORDS> }} options */
 export function pagination(box, { page = 1, pageCount: pages, change, labels }) {
   const w = { ...WORDS, ...labels }; box.setAttribute('aria-label', w.label); if (box.localName !== 'nav') box.setAttribute('role', 'navigation'); const wide = width(pages); if (wide) box.style.setProperty('--slot', wide);
-  const end = side => `<button type="button" class="crumb-button" data-variant="ghost" data-icon-only data-go="${side}" aria-label="${w[side]}"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ARROWS[side]}"/></svg></span></button>`;
+  const end = side => `<button type="button" class="crumb-button" data-variant="ghost" data-icon-only data-go="${side}"><span class="crumb-button-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ARROWS[side]}"/></svg></span></button>`;
   box.innerHTML = `<div class="crumb-pages-row">${end('previous')}<div class="crumb-pages-middle"><ul class="crumb-pages-numbers"></ul><span class="crumb-pages-words" aria-hidden="true"><span></span></span></div>${end('next')}</div><span class="crumb-pages-say" role="status"></span>`;
   const list = box.querySelector('ul'), [back, on] = box.querySelectorAll('[data-go]'), text = box.querySelector('.crumb-pages-words > span'), say = box.querySelector('.crumb-pages-say'); let mark;
+  // Set here and not in the HTML above, so a label can have quote marks in it
+  back.setAttribute('aria-label', w.previous); on.setAttribute('aria-label', w.next);
   const draw = () => {
     const all = places(page, pages); if (!mark) { mark = document.createElement('li'); mark.className = 'crumb-pages-mark'; mark.setAttribute('aria-hidden', 'true'); }
     list.style.setProperty('--count', String(all.length)); mark.style.setProperty('--i', String(all.indexOf(page))); if (mark.parentNode !== list) list.append(mark); while (list.children.length - 1 > all.length) list.children[1].remove(); while (list.children.length - 1 < all.length) list.append(document.createElement('li'));

@@ -2,6 +2,8 @@
 
 A React UI kit for web apps. The styling is plain CSS, in light and dark.
 
+> Crumb UI isn't published yet. `npm install crumbui` and crumbui.dev will work from the first release. Until then, [run it from this repository](#work-on-the-kit).
+
 ## Install
 
 ```bash
@@ -49,6 +51,19 @@ import "./index.css";
 
 `crumbui/styles.css` holds every component's styles in one file. The HTML for each one is on its page at [crumbui.dev](https://crumbui.dev).
 
+## With AI agents
+
+Every page of the website is also a Markdown file, and `llms.txt` lists them all. An agent can read a component's rules, props and code from there:
+
+- `https://crumbui.dev/llms.txt`
+- `https://crumbui.dev/button.md`
+
+[AGENTS.md](AGENTS.md) is for agents that work on the kit itself.
+
+## Tests
+
+Every change is tested in Chromium, Firefox and WebKit. The tests cover the package, the first React example on every page, and how the overlays behave. Axe checks the accessibility of every component's page, in light and dark. It can't find everything, and the kit hasn't been tested with a screen reader yet.
+
 ## Work on the kit
 
 You need Node 22.12 or newer.
@@ -65,6 +80,7 @@ The website opens at [localhost:4400](http://localhost:4400), and changes show a
 | `npm run dev` | Runs the website |
 | `npm run build` | Builds the package into `dist`, and the website into `dist-site` |
 | `npm run typecheck` | Checks the types, and the React example on every page |
+| `npm run change` | Adds a note about a change, for the next release |
 | `npm test` | Checks the types, builds both, and tests them in Chromium, Firefox and WebKit. The first time, run `npx playwright install` |
 
 | Folder | What's in it |
@@ -73,8 +89,17 @@ The website opens at [localhost:4400](http://localhost:4400), and changes show a
 | `site` | The website. `site/pages` has one file for each component |
 | `scripts` | The builds |
 | `tests` | The tests |
+| `.changeset` | Notes about changes that aren't released yet |
 
 Scripts that end in `-html.js` are for pages without React.
+
+## Contribute
+
+Pull requests aren't open yet. They will be soon. Until then, [open an issue](https://github.com/hipuku/crumbui/issues/new/choose) for a bug or an idea. [CONTRIBUTING.md](CONTRIBUTING.md) says what to put in it.
+
+## Releases
+
+[CHANGELOG.md](CHANGELOG.md) lists what changed in each version. [RELEASING.md](RELEASING.md) says how a version is made.
 
 ## Licence
 

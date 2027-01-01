@@ -34,7 +34,7 @@ Rules:
 
 - Don't add another delay before it shows.
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Spinner } from "crumbui"

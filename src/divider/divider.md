@@ -34,7 +34,7 @@ Rules:
 
 - Screen readers skip it, unless `decorative` is false.
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Divider } from "crumbui"

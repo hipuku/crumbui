@@ -47,7 +47,7 @@ Rules:
 | Tab | Moves between rows, and through controls inside open ones |
 | Space or Return | Opens or closes the item |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Accordion, AccordionItem } from "crumbui"

@@ -56,7 +56,7 @@ Rules:
 | Tab | Moves on | Chooses the option and moves on |
 | Escape | | Closes without changing anything |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Select } from "crumbui"

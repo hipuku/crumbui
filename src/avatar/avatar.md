@@ -43,7 +43,7 @@ Rules:
 - Screen readers read the full name, not the initials.
 - AvatarGroup is read as a list, with its `aria-label`.
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Avatar, AvatarGroup } from "crumbui"

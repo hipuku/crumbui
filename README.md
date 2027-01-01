@@ -2,7 +2,7 @@
 
 A React UI kit for web apps. The styling is plain CSS, in light and dark.
 
-> Crumb UI isn't published yet. `npm install crumbui` and crumbui.dev will work from the first release. Until then, [run it from this repository](#work-on-the-kit).
+Every component, with examples and when to use it, is at [crumbui.dev](https://crumbui.dev).
 
 ## Install
 

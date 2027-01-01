@@ -35,7 +35,7 @@ Rules:
 | Failing | The bar stops, turns red and shows the error |
 | Trying again | The bar turns blue and continues from the same value |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Progress } from "crumbui"

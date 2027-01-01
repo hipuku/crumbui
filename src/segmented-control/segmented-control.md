@@ -49,7 +49,7 @@ Rules:
 | Left, Right | Moves to another option and chooses it. Up and Down do the same |
 | Tab | Moves to the chosen option, then out of the control |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Segment, SegmentedControl } from "crumbui"

@@ -42,7 +42,7 @@ Rules:
 - With reduced motion, it doesn't rise. Only the shadow changes.
 - It's as wide as the space it's in.
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Badge, Card } from "crumbui"

@@ -33,7 +33,7 @@ Rules:
 
 - All the shapes in a group fade together, slowly.
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Skeleton, SkeletonGroup } from "crumbui"

@@ -42,7 +42,7 @@ Rules:
 
 - Screen readers read `label` after the number, such as 12 new comments.
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Badge } from "crumbui"

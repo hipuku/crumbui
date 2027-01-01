@@ -55,7 +55,7 @@ Rules:
 | Return | In a form, submits it |
 | Escape | Closes the popover and returns to the button. An open list inside closes first |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Button, Popover, TextField } from "crumbui"

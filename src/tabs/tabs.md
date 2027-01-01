@@ -51,7 +51,7 @@ Rules:
 | Left and right arrows | Open the one before or after |
 | Home and End | Open the first or last |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Tabs } from "crumbui"

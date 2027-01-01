@@ -43,7 +43,7 @@ Rules:
 | Tab | Shows the tooltip on focus, and hides it on blur |
 | Escape | Hides the tooltip |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Button, Tooltip } from "crumbui"

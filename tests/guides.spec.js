@@ -2,7 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { changelog, guides, asText } from '../site/guides/index.js';
-import { ratios } from '../site/guides/accessibility.js';
+import { contrast, ratios } from '../site/guides/accessibility.js';
+import { values } from '../site/guides/tokens.js';
 import { open, slugs } from './pages.js';
 
 const css = readFileSync(new URL('../src/tokens.css', import.meta.url), 'utf8'), all = guides(css);
@@ -54,6 +55,15 @@ test('every pair of colours has enough contrast', () => {
   const list = ratios(css);
   expect(list.length).toBeGreaterThan(10);
   expect(list.filter(r => r.light < r.need || r.dark < r.need)).toEqual([]);
+});
+
+test('a secondary button shows against what is behind it, also when you point at it', () => {
+  const all = values(css), faint = [];
+  for (const mode of ['light', 'dark']) for (const behind of ['bg', 'surface', 'floating', 'raised']) { const ratio = contrast(all[mode].get('color-raised-hover'), all[mode].get(`color-${behind}`)); if (ratio < 1.15) faint.push(`${mode}, hover on ${behind}: ${ratio.toFixed(2)}`); }
+  for (const behind of ['bg', 'surface', 'floating']) { const ratio = contrast(all.light.get('color-raised-press'), all.light.get(`color-${behind}`)); if (ratio < 1.15) faint.push(`light, pressed on ${behind}: ${ratio.toFixed(2)}`); }
+  // A Card you can press has muted text on the same colour
+  for (const mode of ['light', 'dark']) { const ratio = contrast(all[mode].get('color-muted'), all[mode].get('color-raised-press')); if (ratio < 4.5) faint.push(`${mode}, muted text on pressed: ${ratio.toFixed(2)}`); }
+  expect(faint).toEqual([]);
 });
 
 test('the homepage links to every page', async ({ page }) => {

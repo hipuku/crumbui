@@ -5,7 +5,7 @@
   "breadcrumbs": {"problems":0,"rules":15,"stops":2,"text":[6.22,7.56],"press":[49,20]},
   "button": {"problems":0,"rules":7,"stops":1,"text":[5.63,4.53],"press":[125,36]},
   "callout": {"problems":0,"rules":4,"stops":0,"text":[6.13,7.31],"press":null},
-  "card": {"problems":0,"rules":4,"stops":0,"text":[5.33,6.58],"press":null},
+  "card": {"problems":0,"rules":4,"stops":0,"text":[4.58,6.58],"press":null},
   "checkbox": {"problems":0,"rules":14,"stops":1,"text":[7.37,10.18],"press":[320,36]},
   "combobox": {"problems":0,"rules":18,"stops":1,"text":[5.53,5.19],"press":[296,36]},
   "dialog": {"problems":0,"rules":21,"stops":0,"text":[5.63,5.04],"press":[32,32]},

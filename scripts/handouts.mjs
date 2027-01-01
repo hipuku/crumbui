@@ -1,9 +1,9 @@
 // The files the website hands out: r/*.json for the copy command, *.md for each page as text, and llms.txt
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { asText, guides } from '../site/guides/index.js';
+import { asText, changelog, guides } from '../site/guides/index.js';
 import { tested, testedText } from '../site/tested.js';
-import { SRC, read, slugs } from './kit.mjs';
+import { ROOT, SRC, read, slugs } from './kit.mjs';
 
 const SITE = 'https://crumbui.dev';
 const file = async path => ({ path, type: 'registry:file', target: `components/crumb/${path}`, content: await read(path) });
@@ -22,7 +22,7 @@ export async function handouts() {
     for (const { content } of files) for (const [, other] of content.matchAll(/(?:from|import) ['"]\.\.\/([\w-]+)\//g)) if (other !== slug) needs.add(other);
     all.set(`r/${slug}.json`, item(slug, title, files, [...needs]));
   }
-  const pages = guides(css);
+  const pages = [...guides(css), changelog(await readFile(join(ROOT, 'CHANGELOG.md'), 'utf8'))];
   for (const g of pages) all.set(`${g.slug}.md`, asText(g, pages));
   all.set('llms.txt', `# Crumb UI\n\n> A React UI kit with ${lines.length} components. The styling is plain CSS, in light and dark.\n\n## Getting started\n\n${pages.map(g => `- [${g.title}](${SITE}/${g.slug}.md): ${g.lead.replaceAll('’', "'")}`).join('\n')}\n\n## Components\n\n${lines.join('\n')}\n`);
   return all;

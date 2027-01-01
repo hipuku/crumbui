@@ -1,6 +1,6 @@
 # Releasing
 
-Every change that reaches people comes with a one-line note. The notes decide the version number and fill in `CHANGELOG.md`. [Changesets](https://changesets.dev) does the work.
+Every change that reaches people comes with a one-line note. The notes decide the version number and fill in `CHANGELOG.md`. The website's Changelog page is made from that file. [Changesets](https://changesets.dev) does the work.
 
 ## How a change gets to npm
 

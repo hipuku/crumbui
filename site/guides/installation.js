@@ -5,12 +5,10 @@ const SEND = 'import { Button } from "crumbui"\n\nconst sendFeedback = () => fet
 const theme = saved => `const dark = matchMedia("(prefers-color-scheme: dark)")\nconst set = () => { document.documentElement.dataset.theme = ${saved ? 'localStorage.theme ?? (dark.matches ? "dark" : "light")' : 'dark.matches ? "dark" : "light"'} }\nset()\ndark.addEventListener("change", set)`;
 const indent = (text, by) => text.replace(/^(?=.)/gm, ' '.repeat(by));
 
-import { COMMANDS } from '../published.js';
-
 export default {
   slug: 'installation', title: 'Installation', lead: 'How to add the kit to a project, and what it needs.', also: 'install, get started, setup, quick start, npm, dark mode, fonts, vite, next.js, theme, server rendering, ssr',
   sections: [
-    { id: 'install', title: 'Install the package', sub: COMMANDS, parts: [{ name: 'Ways to install', ways: {
+    { id: 'install', title: 'Install the package', parts: [{ name: 'Ways to install', ways: {
       React: ['shell', 'npm install crumbui', 'Every component, with its types. It needs React 19 or newer.'],
       'Copy code': ['shell', 'npx shadcn@latest add https://crumbui.dev/r/button.json', 'Copies one component and what it needs into `components/crumb`, where you can edit it. Then import it from there: `@/components/crumb/button/Button`. If your project has no `components.json`, it asks to make one.'],
       HTML: ['html', '<link rel="stylesheet" href="node_modules/crumbui/dist/styles.css">\n\n<button type="button" class="crumb-button" data-variant="primary">\n  <span class="crumb-button-label">Send feedback</span>\n</button>', 'For pages without React. Install the package first. If your server doesn’t serve `node_modules`, copy the file to where your styles are. Every component’s page has its HTML, and says if it needs a script.'],

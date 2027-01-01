@@ -1,4 +1,3 @@
-import { NOT_YET } from '../published.js';
 import { el, label, make, I, wait, field, go, bar, tab, enter, space, stateTiles, behaviourTiles, press, rest, buttonOrLink, button, addIt, wrap, pageOf, propControls, attr, inside, safe } from '../site.js';
 
 export default function () {
@@ -45,7 +44,7 @@ const html = () => {
   'Copy code': ['shell', () => 'npx shadcn@latest add https://crumbui.dev/r/button.json', 'Copies the files into your project, where you can edit them.'],
   HTML: ['html', html, 'Works with Vue, Svelte or plain HTML. The loading, success and error states need button-html.js.'],
   'AI agents': ['shell', () => '# This page, as plain text\nhttps://crumbui.dev/button.md\n\n# A list of every page\nhttps://crumbui.dev/llms.txt', 'Includes the usage rules, such as one Primary per view.'],
-  }, `Generated from the example.${NOT_YET}`);
+  }, 'Generated from the example.');
 
 // Usage: a picture of the right way, what to do, and what not to do
 const B = (t, v, o = '') => `<button type="button" class="crumb-button${o.includes('dim') ? ' dim' : ''}" data-variant="${v}" ${o.replace('dim', '')}><span class="crumb-button-label">${t}</span></button>`;

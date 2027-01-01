@@ -1,5 +1,4 @@
 // The site around every component. Each part has its own page.js, which fills one <main>.
-import { NOT_YET } from './published.js';
 import source from '../src/tokens.css?raw';
 import measured from './measured.json';
 import { tested } from './tested.js';
@@ -281,7 +280,7 @@ const fourWays = (slug, react, html, needs, rules, note = 'Installs as a package
   'Copy code': ['shell', () => `npx shadcn@latest add https://crumbui.dev/r/${slug}.json`, 'Copies the files into your project, where you can edit them.'],
   HTML: ['html', html, needs],
   'AI agents': ['shell', () => `# This page, as plain text\nhttps://crumbui.dev/${slug}.md\n\n# A list of every page\nhttps://crumbui.dev/llms.txt`, rules],
-}, `Generated from the example.${NOT_YET}`);
+}, 'Generated from the example.');
 const imports = (...parts) => `// npm install crumbui\nimport { ${parts.sort().join(', ')} } from "crumbui"\n\n`;
 const sheets = (...files) => ['tokens', ...files].map(f => `<link rel="stylesheet" href="${f}.css">\n`).join('') + '\n';
 // <Tag a b />, on one line when it's short

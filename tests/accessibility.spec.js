@@ -8,7 +8,7 @@ import { open, slugs } from './pages.js';
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 test.skip(({ browserName }) => browserName !== 'chromium');
 
-for (const theme of ['light', 'dark']) for (const slug of ['', 'installation', 'tokens', 'accessibility', 'ai-agents', ...slugs]) test(`${slug || 'homepage'}, ${theme}`, async ({ page }) => {
+for (const theme of ['light', 'dark']) for (const slug of ['', 'installation', 'tokens', 'accessibility', 'ai-agents', 'changelog', ...slugs]) test(`${slug || 'homepage'}, ${theme}`, async ({ page }) => {
   await page.addInitScript(t => localStorage.setItem('theme', t), theme);
   await open(page, slug);
   // On the homepage, each section is hidden until someone gets to it

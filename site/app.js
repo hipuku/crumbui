@@ -38,7 +38,7 @@ import Pagination from './pages/pagination.js';
 import SideNavigation, { links as navLinks } from './pages/side-navigation.js';
 import { sideNavigation } from '../src/side-navigation/nav.js';
 import { tooltip } from '../src/tooltip/tip.js';
-import { guides, guidePage } from './guide.js';
+import { guides, changelog, guidePage } from './guide.js';
 import { home } from './home.js';
 import { version } from '../package.json';
 const pages = { button: Button, link: Link, spinner: Spinner, 'text-field': TextField, 'text-area': TextArea, select: Select, combobox: Combobox, checkbox: Checkbox, radio: Radio, switch: Switch, slider: Slider, 'segmented-control': SegmentedControl, menu: Menu, popover: Popover, tooltip: Tooltip, dialog: Dialog, drawer: Drawer, badge: Badge, avatar: Avatar, card: Card, divider: Divider, table: Table, accordion: Accordion, callout: Callout, toast: Toast, progress: Progress, skeleton: Skeleton, tabs: Tabs, breadcrumbs: Breadcrumbs, pagination: Pagination, 'side-navigation': SideNavigation }, root = document.documentElement;
@@ -53,12 +53,13 @@ const groups = {
   Feedback: ['Callout', 'Progress', 'Skeleton', 'Spinner', 'Toast'],
 };
 const slug = n => n.toLowerCase().replace(/ /g, '-');
-// The guides come first, in the order they're read
-for (const g of guides) pages[g.slug] = () => guidePage(g);
+// The guides come first, in the order they're read, then the Changelog
+const start = [...guides, changelog];
+for (const g of start) pages[g.slug] = () => guidePage(g);
 pages.home = () => home(groups, slug);
 const nav = $('#nav');
 // The list on the left is the kit's own Side navigation
-const all = () => navLinks(Object.entries({ 'Getting started': guides.map(g => g.title), ...groups }).map(([g, l]) => [g, l.map(n => [n, '/' + slug(n)])]));
+const all = () => navLinks(Object.entries({ 'Getting started': start.map(g => g.title), ...groups }).map(([g, l]) => [g, l.map(n => [n, '/' + slug(n)])]));
 nav.innerHTML = all();
 const links = [...nav.querySelectorAll('a')], side = sideNavigation(nav);
 // On a phone, the same list opens in a Drawer
@@ -111,7 +112,7 @@ function stay(put) {
   again(); mine.observe($('main')); addEventListener('scroll', jumped); setTimeout(() => { mine.disconnect(); removeEventListener('scroll', jumped); }, 4000);
 }
 // At the end of every page
-const EMAIL = 'hello@hipuku.dev', footer = () => el('footer', 'foot-note', `<p>Crumb UI, MIT licence</p><p>Questions or feedback? Email <a class="crumb-link" data-variant="inline" href="mailto:${EMAIL}"><span class="crumb-link-label">${EMAIL}</span></a></p>`);
+const EMAIL = 'hello@hipuku.dev', REPO = $('#github').href, away = (href, text) => `<a class="crumb-link" data-variant="inline" href="${href}"><span class="crumb-link-label">${text}</span></a>`, footer = () => el('footer', 'foot-note', `<p>Crumb UI, MIT licence</p><p>Questions or feedback? Email ${away(`mailto:${EMAIL}`, EMAIL)}, or open an issue on ${away(REPO, 'GitHub')}</p>`);
 function show() {
   // The homepage has no side navigation
   const id = named(location.pathname), part = location.hash.slice(1), key = pages[id] && id;
@@ -157,9 +158,9 @@ if (system.matches) calmer(true, false); system.addEventListener('change', e => 
 $('#dark').setAttribute('aria-pressed', root.dataset.theme === 'dark');
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', e => { try { if (localStorage.getItem('theme')) return; } catch {} root.dataset.theme = e.matches ? 'dark' : 'light'; $('#dark').setAttribute('aria-pressed', e.matches); });
 logo($('#logo')); $('#version').textContent = version;
-for (const b of [$('#find'), $('#slow'), $('#calm'), $('#dark')]) tooltip(b, b.nextElementSibling);
+for (const b of [$('#find'), $('#github'), $('#slow'), $('#calm'), $('#dark')]) tooltip(b, b.nextElementSibling);
 // Choosing one opens its page, and moves the focus to it. A prop or a Behaviour tile also shows which one it is
-search($('#find'), groups, guides, slug, ({ name, part, find }) => {
+search($('#find'), groups, start, slug, ({ name, part, find }) => {
   go('/' + slug(name) + (part ? '#' + part : ''));
   const found = find && [...document.querySelectorAll(`#${part} :is(tbody tr, .tile)`)].find(x => [...x.querySelectorAll('.chip, th, h3, td')].some(n => n.textContent.trim() === find));
   if (found) { found.scrollIntoView({ block: 'center' }); found.dataset.found = ''; found.onanimationend = e => { if (e.target === found) delete found.dataset.found; }; }

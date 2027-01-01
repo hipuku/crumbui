@@ -1,11 +1,12 @@
-// Draws a guide: Installation, Tokens, Accessibility or AI agents. What they say is in guides/
+// Draws a guide: Installation, Tokens, Accessibility or AI agents, and the Changelog. What they say is in guides/
 import { $, el, chip, safe, code, pick, section, sheet, grid, guideTable, stateTile, copyPage, button, field, go, wait, rest } from './site.js';
 import { CA } from './pages/card.js';
 import source from '../src/tokens.css?raw';
-import { guides as make } from './guides/index.js';
+import changes from '../CHANGELOG.md?raw';
+import { guides as make, changelog as log } from './guides/index.js';
 import { runButton } from '../src/button/button-html.js';
 
-export const guides = make(source);
+export const guides = make(source), changelog = log(changes);
 /** `code` becomes a chip */
 const words = text => safe(text).replace(/`([^`]+)`/g, (_, t) => `<code class="chip">${t}</code>`);
 /** A Card that opens a guide */
@@ -52,6 +53,7 @@ function part(p) {
   const out = []; if (p.heading) out.push(el('h3', 'part', p.heading));
   if (p.ways) out.push(ways(p.name, p.ways, p.live));
   if (p.code) { const card = el('div', 'card tight'); card.append(...box([p.lang, p.code, p.note], p.name)); out.push(card); }
+  if (p.log) out.push(el('div', 'card log', p.log.map(g => `${g.heading ? `<h3>${g.heading}</h3>` : ''}${g.text ? `<p>${words(g.text)}</p>` : ''}${g.items.length ? `<ul>${g.items.map(t => `<li>${words(t)}</li>`).join('')}</ul>` : ''}`).join('')));
   if (p.motion) out.push(movement(p.motion));
   if (p.rows) out.push(p.tokens === undefined ? plainTable(p) : tokenTable(p));
   if (p.shadows) out.push(sheet(grid('two shadows', p.shadows.map(([token, name, use]) => el('article', 'tile', `<div class="scene"><i class="token-shadow" style="box-shadow:var(${token})"></i></div><div class="words"><h3>${name} ${chip(token)}</h3><p>${use}</p></div>`)))));

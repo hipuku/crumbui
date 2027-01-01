@@ -1,4 +1,3 @@
-import { NOT_YET } from '../published.js';
 import { el, wait, bar, slow, tab, stateTiles, similarTiles, behaviourTiles, addIt, field as buttonField, make, svg, tag, pageOf, propControls, attr, safe, quote } from '../site.js';
 import { textField } from '../../src/text-field/text-field-html.js';
 import { A } from './text-area.js';
@@ -55,7 +54,7 @@ export default function () {
     'Copy code': ['shell', () => 'npx shadcn@latest add https://crumbui.dev/r/text-field.json', 'Copies the files into your project, where you can edit them.'],
     HTML: ['html', html, 'Also needs text-field-html.js, which handles clearing, showing passwords and errors.'],
     'AI agents': ['shell', () => '# This page, as plain text\nhttps://crumbui.dev/text-field.md\n\n# A list of every page\nhttps://crumbui.dev/llms.txt', 'Includes the usage rules, such as writing errors that explain the fix.'],
-  }, `Generated from the example.${NOT_YET}`);
+  }, 'Generated from the example.');
   draw();
 
   // Usage: a picture of the right way, what to do, and what not to do

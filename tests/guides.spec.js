@@ -1,7 +1,7 @@
 // The homepage, and the pages under Getting started
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { guides, asText } from '../site/guides/index.js';
+import { changelog, guides, asText } from '../site/guides/index.js';
 import { ratios } from '../site/guides/accessibility.js';
 import { open, slugs } from './pages.js';
 
@@ -65,7 +65,7 @@ test('the homepage links to every page', async ({ page }) => {
   for (const slug of [...slugs, ...all.map(g => g.slug)]) expect(links).toContain(`/${slug}`);
   await page.getByRole('link', { name: 'See the components' }).click();
   await expect(page.locator('#components')).toBeInViewport();
-  await expect(page.locator('main footer a')).toHaveAttribute('href', 'mailto:hello@hipuku.dev');
+  expect(await page.locator('main footer a').evaluateAll(a => a.map(x => x.href))).toEqual(['mailto:hello@hipuku.dev', 'https://github.com/hipuku/crumbui']);
   // The heading is only there at the top
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await page.getByRole('link', { name: 'Get started' }).click();
@@ -350,4 +350,15 @@ test('every tile does something when it’s pointed at', async ({ page }) => {
     });
     expect(same).toBe('');
   }
+});
+
+test('the newest version in the Changelog is the one in package.json', () => {
+  const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')), [first] = changelog(readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8')).sections;
+  expect(first.title).toBe(version); expect(first.sub).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/); expect(first.parts[0].log.length).toBeGreaterThan(0);
+});
+
+test('the Changelog reads what a release writes', () => {
+  const [now] = changelog('# crumbui\n\n## 0.2.0\n\n2 March 2027\n\n### Minor Changes\n\n- 1a2b3c4: Breaking: `size` is now `height`.\n  Rename it.\n\n### Patch Changes\n\n- 5d6e7f8: Menu closes on Escape.\n\n## 0.1.0\n').sections;
+  expect(now).toMatchObject({ id: 'v0-2-0', title: '0.2.0', sub: '2 March 2027' });
+  expect(now.parts[0].log).toEqual([{ heading: 'Changes', items: ['Breaking: `size` is now `height`. Rename it.'] }, { heading: 'Fixes', items: ['Menu closes on Escape.'] }]);
 });

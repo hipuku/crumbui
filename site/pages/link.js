@@ -1,4 +1,3 @@
-import { NOT_YET } from '../published.js';
 import { el, rest, bar, tab, enter, stateTiles, behaviourTiles, buttonOrLink, button, addIt, wrap, pageOf, propControls, inside, safe } from '../site.js';
 
 // &#8288; keeps the arrow next to the last word
@@ -30,7 +29,7 @@ export default function () {
     'Copy code': ['shell', () => 'npx shadcn@latest add https://crumbui.dev/r/link.json', 'Copies the files into your project, where you can edit them.'],
     HTML: ['html', html, 'Works with Vue, Svelte or plain HTML.'],
     'AI agents': ['shell', () => '# This page, as plain text\nhttps://crumbui.dev/link.md\n\n# A list of every page\nhttps://crumbui.dev/llms.txt', 'Includes the usage rules, such as avoiding “Click here”.'],
-  }, `The code matches the example above.${NOT_YET}`);
+  }, 'The code matches the example above.');
 
   // Usage: a picture of the right way, what to do, and what not to do
   const text = h => `<p class="small">${h}</p>`;

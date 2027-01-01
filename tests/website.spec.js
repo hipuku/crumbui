@@ -24,11 +24,11 @@ test('Back returns to the same place', async ({ page }) => {
 
 test('every page has its own address, title and description, without any script', async ({ request }) => {
   const titles = new Set();
-  for (const slug of ['', 'installation', 'tokens', 'accessibility', 'ai-agents', ...slugs]) {
+  for (const slug of ['', 'installation', 'tokens', 'accessibility', 'ai-agents', 'changelog', ...slugs]) {
     const html = await (await request.get(`/${slug}`)).text(), [, name] = html.match(/<title>(.+?)<\/title>/), [, about] = html.match(/<meta name="description" content="(.+?)">/);
     titles.add(name); expect(about.length).toBeGreaterThan(20); expect(html).toContain(`<link rel="canonical" href="https://crumbui.dev/${slug}">`);
   }
-  expect(titles.size).toBe(slugs.length + 5);
+  expect(titles.size).toBe(slugs.length + 6);
   expect(await (await request.get('/sitemap.xml')).text()).toContain('<loc>https://crumbui.dev/button</loc>');
   expect((await request.get('/share.png')).headers()['content-type']).toBe('image/png');
 });
@@ -53,7 +53,7 @@ test('search opens with the keyboard, and finds other names too', async ({ page 
   await page.keyboard.press('ControlOrMeta+k');
   const field = page.locator('.finder input'), rows = page.locator('.finder [role=option]');
   await expect(field).toBeFocused();
-  await expect(rows).toHaveCount(35);   // 31 components and 4 guides
+  await expect(rows).toHaveCount(36);   // 31 components, 4 guides and the Changelog
   for (const [word, name] of [['modal', 'Dialog'], ['toggle', 'Switch'], ['alert', 'Callout'], ['snack', 'Toast']]) {
     await field.fill(word);
     await expect(page.locator(`.finder [data-name="${name}"]`).first()).toBeVisible();
@@ -87,7 +87,9 @@ test('the top bar has the version and the main pages', async ({ page }) => {
   await expect(title(page)).toHaveText('Installation'); await expect(here).toHaveText('Installation');
   await links.getByRole('link', { name: 'Components' }).click();
   await expect(page.locator('#components')).toBeInViewport(); await expect(here).toHaveCount(0);
-  await expect(links.getByRole('link', { name: 'Changelog' })).toBeDisabled();
+  await links.getByRole('link', { name: 'Changelog' }).click();
+  await expect(title(page)).toHaveText('Changelog'); await expect(here).toHaveText('Changelog');
+  await expect(page.locator('#github')).toHaveAttribute('href', 'https://github.com/hipuku/crumbui');
 });
 
 test('the cookie is in the middle of the name', async ({ page }) => {

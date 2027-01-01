@@ -10,8 +10,9 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   forbidOnly: !!process.env.CI,
   timeout: 20_000,
-  reporter: 'list',
-  use: { baseURL: 'http://localhost:4401', viewport: { width: 1300, height: 900 } },
+  // On GitHub, a failed run keeps a report to download
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  use: { baseURL: 'http://localhost:4401', trace: 'on-first-retry', viewport: { width: 1300, height: 900 } },
   projects: ['chromium', 'firefox', 'webkit'].map(name => ({ name, use: { ...devices[{ chromium: 'Desktop Chrome', firefox: 'Desktop Firefox', webkit: 'Desktop Safari' }[name]], viewport: { width: 1300, height: 900 } } })),
   webServer: [
     { command: 'npm run preview -- --strictPort', url: 'http://localhost:4401', reuseExistingServer: true },

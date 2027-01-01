@@ -103,7 +103,8 @@ const settle = page => expect(page.locator('.demo')).toHaveAttribute('data-toget
 
 // Scrolls until the heading is gone, and `more` px further. The screen comes apart from there
 const past = (page, more = 80) => page.evaluate(v => scrollTo(0, document.querySelector('.hero').offsetHeight + v), more);
-const apart = page => expect.poll(() => page.evaluate(() => { const n = document.querySelector('[data-part="colours"]'), at = n.getBoundingClientRect(), was = window.was; window.was = [at.x, at.y]; return !document.querySelector('.demo[data-together]') && !!was && Math.hypot(at.x - was[0], at.y - was[1]) < .5; }), { timeout: 8000, intervals: [400] }).toBe(true);
+// Apart means more than halfway there, and still. At the start the parts are slow enough to look still
+const apart = page => expect.poll(() => page.evaluate(() => { const n = document.querySelector('[data-part="colours"]'), at = n.getBoundingClientRect(), was = window.was; window.was = [at.x, at.y]; return !!document.querySelector('.demo[data-named]') && !!was && Math.hypot(at.x - was[0], at.y - was[1]) < .5; }), { timeout: 8000, intervals: [400] }).toBe(true);
 
 for (const [width, height] of [[1440, 900], [390, 844]]) test(`the homepage’s screen is whole at first, and comes apart further down, at ${width}`, async ({ page }) => {
   await page.setViewportSize({ width, height });
@@ -244,6 +245,7 @@ for (const width of [1300, 390]) test(`the homepage’s tiles fill their grid at
 });
 
 test('each section comes in once, and stays there on the way back up', async ({ page }) => {
+  test.setTimeout(60000);   // 600 frames, which a slow computer draws slowly
   const problems = await open(page, '');
   await page.waitForTimeout(1000);
   // Follows how visible each thing is, while someone scrolls down, up and down again

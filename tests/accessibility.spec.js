@@ -25,5 +25,7 @@ for (const slug of slugs) test(`${slug}: the results on its page are true`, asyn
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const { problems, where, ...rest } = await measure(page, slug);
   expect(problems, String(where)).toEqual([]);
-  expect({ problems: 0, ...rest }).toEqual(measured[slug]);
+  // Words are a few pixels wider or narrower on another computer, so a width can be up to 4 off. A height can't
+  const was = measured[slug]; if (rest.press && was.press && Math.abs(rest.press[0] - was.press[0]) <= 4) rest.press[0] = was.press[0];
+  expect({ problems: 0, ...rest }).toEqual(was);
 });

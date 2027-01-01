@@ -98,7 +98,7 @@ const handle = (/** @type {Item} */ it) => ({ close: () => leave(it), change: (/
 
 /** Follows something that takes a while: a spinner, then a tick, or what went wrong.
  *  @template T @param {Promise<T>} promise @param {{ loading: string, success: string | ((value: T) => string), error: string | ((error: unknown) => string) }} messages @returns {Promise<T>} */
-toast.promise = function (promise, messages) {
+function promise(promise, messages) {
   const t = toast(messages.loading, { loading: true }), it = items[items.length - 1];
   promise.then(v => t.change(typeof messages.success === 'function' ? messages.success(v) : messages.success, { success: true }), e => {
     const words = typeof messages.error === 'function' ? messages.error(e) : messages.error;
@@ -106,8 +106,9 @@ toast.promise = function (promise, messages) {
     if (it?.leaving) toast(words, { variant: 'error' }); else t.change(words, { variant: 'error' });
   });
   return promise;
-};
+}
 /** Position in the window, and the built-in text. @param {{ position?: 'bottom' | 'bottom-end' | 'top' | 'top-end', labels?: { region?: string, close?: string } }} options */
-toast.settings = function (options) { if (options.position) set.position = options.position; Object.assign(set.labels, options.labels); if (region) region.dataset.position = set.position; };
+function settings(options) { if (options.position) set.position = options.position; Object.assign(set.labels, options.labels); if (region) region.dataset.position = set.position; }
 /** Closes all of them. */
-toast.closeAll = function () { for (const it of [...items]) leave(it); };
+function closeAll() { for (const it of [...items]) leave(it); }
+toast.promise = promise; toast.settings = settings; toast.closeAll = closeAll;

@@ -14,8 +14,8 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./styles.css": "./dist/styles.css",
-    "./tokens.css": "./dist/tokens.css",
+    "./styles.css": { "types": "./dist/styles.css.d.ts", "default": "./dist/styles.css" },
+    "./tokens.css": { "types": "./dist/tokens.css.d.ts", "default": "./dist/tokens.css" },
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },

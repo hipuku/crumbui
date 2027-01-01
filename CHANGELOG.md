@@ -1,5 +1,13 @@
 # crumbui
 
+## 0.1.2
+
+1 January 2027
+
+### Patch Changes
+
+- 528939a: Button: in light mode, a secondary button no longer turns the same colour as the page when you point at it. Hover and pressed are both darker.
+
 ## 0.1.1
 
 1 January 2027

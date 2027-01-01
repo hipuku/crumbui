@@ -111,7 +111,7 @@ function stay(put) {
   again(); mine.observe($('main')); addEventListener('scroll', jumped); setTimeout(() => { mine.disconnect(); removeEventListener('scroll', jumped); }, 4000);
 }
 // At the end of every page
-const EMAIL = 'hello@crumbui.dev', footer = () => el('footer', 'foot-note', `<p>Crumb UI, MIT licence</p><p>Questions or feedback? Email <a class="crumb-link" data-variant="inline" href="mailto:${EMAIL}"><span class="crumb-link-label">${EMAIL}</span></a></p>`);
+const EMAIL = 'hello@hipuku.dev', footer = () => el('footer', 'foot-note', `<p>Crumb UI, MIT licence</p><p>Questions or feedback? Email <a class="crumb-link" data-variant="inline" href="mailto:${EMAIL}"><span class="crumb-link-label">${EMAIL}</span></a></p>`);
 function show() {
   // The homepage has no side navigation
   const id = named(location.pathname), part = location.hash.slice(1), key = pages[id] && id;

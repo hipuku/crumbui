@@ -65,7 +65,7 @@ test('the homepage links to every page', async ({ page }) => {
   for (const slug of [...slugs, ...all.map(g => g.slug)]) expect(links).toContain(`/${slug}`);
   await page.getByRole('link', { name: 'See the components' }).click();
   await expect(page.locator('#components')).toBeInViewport();
-  await expect(page.locator('main footer a')).toHaveAttribute('href', 'mailto:hello@crumbui.dev');
+  await expect(page.locator('main footer a')).toHaveAttribute('href', 'mailto:hello@hipuku.dev');
   // The heading is only there at the top
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await page.getByRole('link', { name: 'Get started' }).click();

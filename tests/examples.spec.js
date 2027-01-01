@@ -1,4 +1,5 @@
 // The first React example on every page, using the built package
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { slugs } from './pages.js';
 
@@ -68,5 +69,18 @@ test('Tabs, Checkbox and Toast do their job', async ({ page }) => {
   await example(page, 'checkbox').getByText('All files').click();
   await expect(example(page, 'checkbox').getByRole('checkbox', { name: 'Guidelines' })).toBeChecked();
   await example(page, 'toast').getByRole('button').click();
-  await expect(page.getByText('File deleted')).toBeVisible();
+  await expect(page.getByText('File deleted', { exact: true })).toBeVisible();
+});
+
+test('Pagination in plain HTML takes any text as a label', async ({ page }) => {
+  await page.route('**/page-list.js', async r => r.fulfill({ contentType: 'text/javascript', body: await readFile('dist/pagination/page-list.js', 'utf8') }));
+  await page.evaluate(async () => {
+    const { pagination } = await import('/page-list.js'), box = document.createElement('nav'); box.className = 'crumb-pages'; document.body.replaceChildren(box);
+    pagination(box, { pageCount: 3, labels: { previous: 'Go to the "previous" page', next: 'Go to the "next" <b>page</b>' } });
+  });
+  const back = page.getByRole('button', { name: 'Go to the "previous" page', exact: true }), on = page.getByRole('button', { name: 'Go to the "next" <b>page</b>', exact: true });
+  await expect(back).toHaveAttribute('aria-disabled', 'true');
+  await on.click();
+  await expect(page.getByRole('button', { name: 'Page 2', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(back).toHaveAttribute('aria-disabled', 'false');
 });

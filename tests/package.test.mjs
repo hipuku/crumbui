@@ -24,6 +24,17 @@ test('every import leads to a file', async () => {
   }
 });
 
+test('the types work in a project that has none for CSS files', async () => {
+  for (const file of built.filter(f => f.endsWith('.d.ts'))) assert.doesNotMatch(await readFile(join(OUT, file), 'utf8'), /^import ["'][^"']+\.css["']/m, file);
+  const { exports } = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
+  for (const [name, to] of Object.entries(exports)) if (name.endsWith('.css')) { assert.ok(existsSync(join(ROOT, to.types)), name); assert.ok(existsSync(join(ROOT, to.default)), name); }
+});
+
+test('the types of Toast say what each function does', async () => {
+  const types = await readFile(join(OUT, 'toast/toast.d.ts'), 'utf8');
+  for (const words of ['Shows a toast', 'Follows something', 'Position in the window', 'Closes all']) assert.ok(types.includes(`/** ${words}`), words);
+});
+
 test('no two files differ only in capital letters', async () => {
   // On a Mac and on Windows, Button.js and button.js are the same file
   for (const slug of await slugs()) { const names = (await readdir(join(SRC, slug))).map(f => f.toLowerCase().replace(/\.(tsx?|js)$/, '')).filter(f => !/\.(css|md)$/.test(f)); assert.equal(new Set(names).size, names.length, slug); }

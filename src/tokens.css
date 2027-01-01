@@ -6,7 +6,7 @@
   --crumb-color-code-bg:var(--crumb-color-sunken); --crumb-color-code-text:#0B1624; --crumb-color-code-quiet:#55698A; --crumb-color-code-tag:#1F55DB; --crumb-color-code-name:#5A49C8; --crumb-color-code-quote:#0A6C80; --crumb-color-code-keyword:#7B2BE0; --crumb-color-code-value:#0B7350;
   --crumb-color-bg:#F4F7FB; --crumb-color-surface:#FFFFFF; --crumb-color-sunken:#EDF2F8; --crumb-color-field:#E2E9F1; --crumb-color-line:#E2E9F1; --crumb-color-line-field:#8391A5; --crumb-color-floating:#FFFFFF; --crumb-color-hover:#EDF2F8;
   --crumb-color-ink:#0B1624; --crumb-color-muted:#536275; --crumb-color-on-ink:#FFFFFF; --crumb-color-blue:#1D5FE0; --crumb-color-blue-tint:#EAF2FE;
-  --crumb-color-raised:#FFFFFF; --crumb-color-raised-hover:#F4F7FB; --crumb-color-raised-press:#E8EEF6;
+  --crumb-color-raised:#FFFFFF; --crumb-color-raised-hover:#DFE7F0; --crumb-color-raised-press:#D5DEE9;
   --crumb-color-primary-hover:#1F2E42; --crumb-color-primary-press:#050C16;
   --crumb-color-ghost-hover:rgb(15 33 61 / .06); --crumb-color-ghost-press:rgb(15 33 61 / .11);
   --crumb-color-danger:#C42B2B; --crumb-color-danger-hover:#AE2222; --crumb-color-danger-press:#931919; --crumb-color-on-danger:#FFFFFF;

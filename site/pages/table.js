@@ -78,10 +78,8 @@ export default function () {
     ['Loading new rows', `With ${chip('loading')}, the current rows stay, faded, until the new ones arrive.`, P({ sort: 'Name down' }), again(four({ sort: 'Name' }), async d => { await rest(600); const t = () => d.querySelector('table'); t().setAttribute('aria-busy', 'true'); await rest(1200); d.innerHTML = four({ sort: 'Name down' }); await rest(400); }), 'tall-table'],
     ['Overflowing', 'The table scrolls horizontally inside the card.', P({ cols: 4 }), async d => { const b = d.querySelector('.crumb-table-box'), far = b.scrollWidth - b.clientWidth, go = async to => { b.scrollTo({ left: to, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); await rest(1200); }; await rest(300); await go(far); await go(0); }, 'tall-table'],
   ]);
-  // The line in the box at the top can only be set from code
-  behaviour.querySelectorAll('.tile')[2].querySelector('thead input').indeterminate = true;
 
-  return pageOf({
+  const page = pageOf({
     top: { title: 'Table', lead: 'Rows of the same kind of thing, to compare across columns.', md: 'table.md', stage, controls },
     add, usage, tall: true,
     similar: ['Choose by what people do with it: compare, look or read.', similar],
@@ -122,4 +120,7 @@ export default function () {
       ],
     },
   });
+  // The line in the box at the top can only be set from code
+  for (const t of page.flatMap(part => [...part.querySelectorAll('.tile table')])) { const all = t.querySelector('thead input'), n = t.querySelectorAll('tbody input:checked').length; if (all) all.indeterminate = n > 0 && n < t.querySelectorAll('tbody input').length; }
+  return page;
 }

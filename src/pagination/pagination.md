@@ -45,7 +45,7 @@ Rules:
 | Tab | Moves through the arrows and pages |
 | Space or Return | Goes to that page |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Pagination } from "crumbui"

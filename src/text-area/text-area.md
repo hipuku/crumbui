@@ -41,7 +41,7 @@ Rules:
 - `validate` shows and clears the error for you. Use `error` only when something else decides, such as a form library or your server. It shows until you clear it, and doesn't stop the form from being sent.
 - Screen readers hear the count when typing pauses.
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { TextArea } from "crumbui"

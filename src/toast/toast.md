@@ -49,7 +49,7 @@ Rules:
 | F6 | Goes to the newest toast, and back |
 | Escape | Closes the toast that has the focus |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { toast } from "crumbui"

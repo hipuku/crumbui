@@ -54,7 +54,7 @@ Rules:
 | Escape | Closes the dialog. An open list inside closes first |
 | Return | Submits the form |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Button, Dialog } from "crumbui"

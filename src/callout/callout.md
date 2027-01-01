@@ -39,7 +39,7 @@ Rules:
 - One that's there when the page loads is read in its place, like any text.
 - With `role="status"`, it's read out when it appears, after a pause. `role="alert"` interrupts, so it's for errors.
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Callout, Button } from "crumbui"

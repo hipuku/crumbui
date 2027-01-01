@@ -2,4 +2,4 @@
 
 ## 0.1.0
 
-The first version. It isn't on npm yet.
+The first version.

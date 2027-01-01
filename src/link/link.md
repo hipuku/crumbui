@@ -41,7 +41,7 @@ A link goes somewhere else. A button does something here.
 | Opening a new tab | The arrow points out, and the underline continues into it |
 | On two lines | The underline follows each line of text |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Link } from "crumbui"

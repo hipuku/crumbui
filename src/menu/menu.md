@@ -56,7 +56,7 @@ Rules:
 | Tab | Closes the menu and moves to the next control |
 | Escape | Closes the menu without running anything |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Button, Menu, MenuArrow, MenuGroup, MenuItem } from "crumbui"

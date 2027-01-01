@@ -4,5 +4,5 @@
   "commit": false,
   "access": "public",
   "baseBranch": "main",
-  "changedFilePatterns": ["src/**"]
+  "changedFilePatterns": ["src/**", "!src/**/*.md"]
 }

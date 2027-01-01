@@ -45,7 +45,7 @@ Rules:
 - If `validateAsync` itself fails, such as offline, nothing shows, and it runs again the next time they leave the field. Always check again when the form is sent.
 - Say how to fix the problem: "Add the ending, like mia@harbour.com", not "Invalid email".
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { TextField } from "crumbui"

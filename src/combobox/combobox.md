@@ -53,7 +53,7 @@ Rules:
 | Tab | Moves on | Chooses the highlighted option and moves on |
 | Escape | | Closes the list and puts back the last choice |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Combobox } from "crumbui"

@@ -48,7 +48,7 @@ Rules:
 | Tab | Moves to the chosen option, or to the first one. Then moves out of the group |
 | Space | Chooses the option in focus, when nothing is chosen yet |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Radio, RadioGroup } from "crumbui"

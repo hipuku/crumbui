@@ -48,7 +48,7 @@ Rules:
 | Space | Ticks it, or clears it |
 | Tab | Moves to the next checkbox |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Checkbox, CheckboxGroup } from "crumbui"

@@ -39,7 +39,7 @@ A button does something here. A link goes somewhere else.
 | Failing | The label returns, and the error shows underneath until the next press |
 | Pressing it while it loads | Nothing happens. Keyboard focus stays on the button |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Button } from "crumbui"

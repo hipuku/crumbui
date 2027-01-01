@@ -46,7 +46,7 @@ Rules:
 | Home, End | Moves to the lowest or highest value |
 | Tab | Moves to the next control |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Slider } from "crumbui"

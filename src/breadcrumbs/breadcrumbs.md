@@ -43,7 +43,7 @@ Rules:
 | Tab | Moves between links |
 | Return | Opens the page or the menu |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Breadcrumbs } from "crumbui"

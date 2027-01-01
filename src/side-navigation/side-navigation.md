@@ -47,7 +47,7 @@ Rules:
 | Tab | Moves between links |
 | Return | Opens the page |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { SideNavigation } from "crumbui"

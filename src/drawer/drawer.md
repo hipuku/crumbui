@@ -47,7 +47,7 @@ Rules:
 | Escape | Closes the drawer. An open list inside closes first |
 | Return | Submits the form |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Button, Drawer } from "crumbui"

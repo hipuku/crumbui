@@ -50,7 +50,7 @@ Rules:
 | Space or Return | Sorts, opens or selects |
 | Left and right arrows | Scroll it sideways when it doesn't fit |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Badge, Card, Table, type TableColumn } from "crumbui"

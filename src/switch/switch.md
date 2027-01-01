@@ -45,7 +45,7 @@ Rules:
 | Space | Turns it on or off |
 | Tab | Moves to the next switch |
 
-## React (written and tested, not published)
+## React
 
 ```jsx
 import { Switch, SwitchGroup } from "crumbui"
